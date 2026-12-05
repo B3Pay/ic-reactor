@@ -17,10 +17,10 @@
     "check:examples": "node scripts/check-example-docs.mjs"
   },
   "devDependencies": {
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "remark-cli": "^12.0.1",
     "remark-frontmatter": "^5.0.0",
     "remark-lint": "^10.0.1",
