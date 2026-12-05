@@ -19,7 +19,7 @@
     "@meantjs/schema": "0.6.0",
     "@ic-reactor/core": "workspace:*",
     "@ic-reactor/react": "workspace:*",
-    "@icp-sdk/core": "^6.1.1"
+    "@icp-sdk/core": "^6.1.3"
   },
   "devDependencies": {
     "@meantjs/cli": "0.5.1",
@@ -30,11 +30,11 @@
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "jsdom": "^30.0.1",
+    "jsdom": "^30.1.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
