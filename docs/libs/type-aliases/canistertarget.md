@@ -7,7 +7,7 @@ prev: true
 
 > **CanisterTarget** = (\{ `id`: `string`; `name?`: `never`; \} \| \{ `name`: `string`; `id?`: `never`; \}) & `object` & (\{ `anonymous?`: readonly `string`[]; `attributes?`: `never`; \} \| \{ `attributes`: \{ `data`: `Uint8Array`; `signature`: `Uint8Array`; `signer?`: `string`; \}; `anonymous?`: `never`; \})
 
-Defined in: [core/src/types.ts:270](https://github.com/B3Pay/ic-reactor/blob/941695b8f287eccaf688d2be74dd51699819dbf4/packages/core/src/types.ts#L270)
+Defined in: [core/src/types.ts:270](https://github.com/B3Pay/ic-reactor/blob/86baadcb57e168657cc790368fb21171208491ac/packages/core/src/types.ts#L270)
 
 Which canister `client.canister()` calls: by its id, or by the name the
 `ic_env` cookie gives it.
