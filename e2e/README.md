@@ -1,7 +1,7 @@
 # End-to-End Test Workspace
 
 The real-replica suite of ic-reactor 4: a small Rust canister, `hello_actor`,
-deployed to a local icp-cli 1.8.0 network, and thirteen vitest cases that call
+deployed to a local icp-cli 1.9.0 network, and thirteen vitest cases that call
 it through the published API of `@ic-reactor/core`, `@ic-reactor/react` and
 `@ic-reactor/vite-plugin`, with the module `meant gen` writes from its `.did`.
 Seven more deploy the response headers of the docs guide "Deploy to a frontend
@@ -12,7 +12,7 @@ canister" to DFINITY's two asset canisters, and check what they serve.
 From the repository root, once:
 
 ```bash
-pnpm install   # installs icp-cli 1.8.0 and ic-wasm 0.11.1 into e2e/node_modules
+pnpm install   # installs icp-cli 1.9.0 and ic-wasm 1.0.0 into e2e/node_modules
 pnpm build     # the suite imports the built packages
 ```
 
@@ -21,7 +21,7 @@ Rust with the `wasm32-unknown-unknown` target builds the canister.
 Then `pnpm test` in `e2e/` (or `pnpm test-e2e` at the root, or
 `bash e2e/test.sh`):
 
-1. checks that `icp` is the pinned 1.8.0 (`node_modules/.bin` comes first on
+1. checks that `icp` is the pinned 1.9.0 (`node_modules/.bin` comes first on
    PATH, so CI runs these copies too; a global install of the same version is
    only a fallback, and CI checks that its global one matches the pins), and
    that `src/declarations` matches the `.did` (`pnpm gen:check`);
