@@ -77,13 +77,13 @@
   },
   "devDependencies": {
     "@meantjs/schema": "0.6.0",
-    "@icp-sdk/auth": "^11.2.0",
+    "@icp-sdk/auth": "^11.2.1",
     "@icp-sdk/core": "^6.1.1",
     "@noble/curves": "^2.2.0",
-    "@size-limit/preset-small-lib": "^13.0.3",
+    "@size-limit/preset-small-lib": "^13.1.1",
     "@tanstack/query-core": "^5.108.4",
-    "@types/node": "^26.6.6",
-    "size-limit": "^13.0.3",
-    "vitest": "^5.1.1"
+    "@types/node": "^26.6.11",
+    "size-limit": "^13.1.1",
+    "vitest": "^5.1.2"
   }
 }
