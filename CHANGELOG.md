@@ -18,7 +18,30 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
-Nothing yet.
+### Docs
+
+- The Vite plugin guide and the plugin's README name icp-cli 1.9.0, where
+  they named 1.8.0, in the note on why a restarted network needs a restarted
+  dev server. On 1.9.0 too, the managed network kept its root key across
+  three stop, start and deploy cycles, while a new deploy gave the names
+  other canister ids.
+
+### Examples (not published)
+
+- `vite-wallet` and `node-agent-tool` install icp-cli 1.9.0, where they
+  installed 1.8.0, and the wallet's `icp.yaml` names that release's schema
+  (the same schema as 1.8.0's). icp-cli 1.9.0 refuses some breaking Candid
+  upgrades that 1.8.0 let through. It ships no build for Intel Macs, so on
+  an Intel Mac these two examples install without `icp`; pin
+  `@icp-sdk/icp-cli` to `1.8.0` there.
+
+### CI (not published)
+
+- The e2e suite runs on icp-cli 1.9.0 and ic-wasm 1.0.0, where it ran on
+  1.8.0 and 0.11.1. The pins move in `e2e.yml` and `e2e/package.json`
+  together, and `e2e/icp.yaml` names the 1.9.0 schema. ic-wasm 1.0.0 has no
+  changes since 0.11.1. The canisters, the recipes, the pinned network
+  launcher and the twenty cases are unchanged.
 
 ## core, react, vite-plugin, mcp 4.7.0
 
