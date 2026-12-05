@@ -17,7 +17,7 @@
     "check:examples": "node scripts/check-example-docs.mjs"
   },
   "devDependencies": {
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "astro": "^7.4.13",
