@@ -66,7 +66,7 @@
   "license": "MIT",
   "peerDependencies": {
     "@meantjs/schema": "0.6.0",
-    "@icp-sdk/core": "^6.1.1",
+    "@icp-sdk/core": "^6.1.4",
     "@noble/curves": "^2.2.0",
     "@tanstack/query-core": "^5.89.0"
   },
@@ -77,8 +77,8 @@
   },
   "devDependencies": {
     "@meantjs/schema": "0.6.0",
-    "@icp-sdk/auth": "^11.2.1",
-    "@icp-sdk/core": "^6.1.1",
+    "@icp-sdk/auth": "^11.3.0",
+    "@icp-sdk/core": "^6.1.4",
     "@noble/curves": "^2.2.0",
     "@size-limit/preset-small-lib": "^13.1.1",
     "@tanstack/query-core": "^5.108.4",
