@@ -18,6 +18,38 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
+### @ic-reactor/core
+
+#### Changed
+
+- Peer `@icp-sdk/core` at `^6.1.4`, where it was `^6.1.1`. 6.1.3 and 6.1.4
+  tighten what the agent checks. It validates every node of a certificate's
+  hash tree (each node's arity, and a 32-byte digest in each pruned node), so
+  that a root hash stands for one tree only. It orders hash tree labels
+  correctly when one label is a prefix of another. And a deeply nested
+  Candid `opt` value no longer makes a decode take time quadratic in its
+  depth. Core's own code does not change. An app whose lockfile holds
+  `@icp-sdk/core` older than 6.1.4 updates it
+  (`npm install @icp-sdk/core@^6.1.4`). With the peers included, an app is
+  about 110 B larger, gzipped.
+
+### @ic-reactor/vite-plugin
+
+#### Changed
+
+- Optional peer `@icp-sdk/core` at `^6.1.4`, where it was `^6.1.1`, as
+  core's. The plugin loads it only to fetch a `.did` from a live canister,
+  and checks that canister's certified answer with it. Migration: as for
+  core.
+
+### @ic-reactor/mcp
+
+#### Changed
+
+- Depends on `@icp-sdk/core` `^6.1.4`, where it was `^6.1.1`, since the core
+  it installs requires it. The server reads a canister's `.did` from
+  certified state, and checks it with that release. Migration: none.
+
 ### Docs
 
 - The Vite plugin guide and the plugin's README name icp-cli 1.9.0, where
