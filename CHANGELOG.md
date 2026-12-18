@@ -18,6 +18,31 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
+Nothing yet.
+
+## core, react, vite-plugin, mcp 4.8.0
+
+Prepared on 2026-12-18. 4.8.0 is a minor because a peer floor rises:
+`@ic-reactor/core` requires `@icp-sdk/core` 6.1.4, where it accepted 6.1.1.
+6.1.3 and 6.1.4 harden the agent's checks of certificates (every node of a
+hash tree is validated, and labels are ordered correctly when one is a prefix
+of another) and of Candid decoding (a deeply nested `opt` value no longer
+makes a decode take time quadratic in its depth). The Vite plugin's optional
+peer and the MCP server's dependency move with core's. No code of the four
+packages changes: core is the same 22,129 B gzipped, `@ic-reactor/react`
+changes only its version, and with the peers included an app is about 0.6 kB
+larger, all of it from newer `@icp-sdk/core`, `@noble/*` and `@scure/*`
+releases. The release adds no `@ic-reactor/*` export and removes none (core
+14, `@ic-reactor/core/testing` 2, react 4, vite-plugin 2; mcp has nothing to
+import), the Meant peers stay `@meantjs/schema` 0.6.0 and `@meantjs/cli`
+0.5.1, and committed modules do not change. The docs now name
+`@icp-sdk/auth` 12 beside 11; 12's `AuthClient` works with the client as it
+is.
+
+An app on 4.7.0 whose lockfile holds `@icp-sdk/core` older than 6.1.4 updates
+it (`npm install @icp-sdk/core@^6.1.4`); nothing else in its code changes. The
+entries below have the rest.
+
 ### @ic-reactor/core
 
 #### Changed
