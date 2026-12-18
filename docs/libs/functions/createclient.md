@@ -7,7 +7,7 @@ prev: true
 
 > **createClient**(`options`): [`Client`](/docs/ic-reactor/libs/interfaces/client/)
 
-Defined in: [core/src/client.ts:1716](https://github.com/B3Pay/ic-reactor/blob/49072c758ff2c0b5226ff8f512fcb703fdb9b91e/packages/core/src/client.ts#L1716)
+Defined in: [core/src/client.ts:1716](https://github.com/B3Pay/ic-reactor/blob/c7caf16aa897beed86784ba4a305adf2e709be68/packages/core/src/client.ts#L1716)
 
 Creates a client: who calls, on which network, with which cache.
 

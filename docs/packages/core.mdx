@@ -26,7 +26,7 @@ bundler (see
 ```sh
 npm install @ic-reactor/core @icp-sdk/core @tanstack/query-core
 npm install --save-exact @meantjs/schema@0.6.0
-npm install @icp-sdk/auth@^11.2.0   # for Internet Identity
+npm install @icp-sdk/auth@^12.0.0   # for Internet Identity
 ```
 
 The generator is a separate dev dependency, pinned to the version that pairs
@@ -46,7 +46,7 @@ Node `>=22.12.0`, the first Node 22 that loads an ES module with `require()`
 | Peer                   | Range                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `@meantjs/schema`      | exactly `0.6.0`: the module `meant gen` writes imports it                                                  |
-| `@icp-sdk/core`        | `^6.1.1`                                                                                                   |
+| `@icp-sdk/core`        | `^6.1.4`                                                                                                   |
 | `@tanstack/query-core` | `^5.89.0`                                                                                                  |
 | `@noble/curves`        | `^2.2.0`, optional: only `@ic-reactor/core/testing` signs with it, and `@icp-sdk/core` installs it already |
 
@@ -73,7 +73,7 @@ it at 14.
 | `Client`           | type    | A client offers: `canister`, `canisterId`, `queryOptions`, `mutationOptions`, `resendOf`, `queryKey`, `encode`, `func`, `time`, `signIn`, `signOut`, `caller`, `authState`, `subscribe`, `onCall`, `queryClient`, `network`, `dispose`. |
 | `ClientOptions`    | type    | The argument of `createClient`: a `network`, and exactly one of `identity` and `auth`.                                                                                                                                                  |
 | `Network`          | type    | `"ic"`, `"local"`, `"env"`, or `{ host, rootKey?, name?, fetchRootKey? }`.                                                                                                                                                              |
-| `AuthLike`         | type    | What `auth` must be: the shape of an `@icp-sdk/auth` 11 `AuthClient`. See [Auth](/docs/ic-reactor/guides/auth/).                                                                                                                                     |
+| `AuthLike`         | type    | What `auth` must be: the shape of an `@icp-sdk/auth` 12 or 11 `AuthClient`. See [Auth](/docs/ic-reactor/guides/auth/).                                                                                                                               |
 | `AuthState`        | type    | `{ status, principal, expiresAt? }`: who calls now, why, and until when.                                                                                                                                                                |
 | `Canister`         | type    | What `client.canister<Actor>(actor, target)` returns: one async method per Candid method.                                                                                                                                               |
 | `CanisterTarget`   | type    | `{ id }` or `{ name }`, each with an optional `certified`. See [Reads](/docs/ic-reactor/guides/reads/#certified-reads).                                                                                                                              |
