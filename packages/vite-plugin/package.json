@@ -68,7 +68,7 @@
     "@meantjs/cli": "0.5.1",
     "@icp-sdk/core": "^6.1.4",
     "@noble/curves": "^2.2.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
