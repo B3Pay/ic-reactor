@@ -1,9 +1,9 @@
 name: Auth on the latest @icp-sdk/auth
 
 # `auth: (network) => new AuthClient(network)` compiles only while
-# @icp-sdk/auth's AuthClient is an AuthLike. Core's dev dependency and the
-# examples pin @icp-sdk/auth ^11, so CI never sees a release outside that
-# range. This installs the newest release npm calls `latest`, type-checks core
+# @icp-sdk/auth's AuthClient is an AuthLike. Core's dev dependency pins
+# @icp-sdk/auth ^11 and the examples ^11 || ^12, so the package tests never
+# see a release outside those ranges. This installs the newest release npm calls `latest`, type-checks core
 # (whose client.test-d.ts asserts AuthClient extends AuthLike) and runs the
 # core and react tests against it. Weekly, because @icp-sdk/auth releases with
 # no commit of ours. GitHub runs `schedule` and offers `workflow_dispatch` only

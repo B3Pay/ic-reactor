@@ -137,7 +137,7 @@ Who calls (exactly one):
   `new AnonymousIdentity()` signs writes, so map one you are handed:
   `identity: id && !id.getPrincipal().isAnonymous() ? id : "anonymous"`.
 - `auth: (network) => new AuthClient(network)` (`@icp-sdk/auth/client`, from
-  `@icp-sdk/auth` 11): users sign in and out. The factory runs once, in a
+  `@icp-sdk/auth` 12 or 11): users sign in and out. The factory runs once, in a
   browser only; if it throws (blocked `localStorage`) or returns no auth (a
   Promise, from an `async` factory), the client stays anonymous, public reads
   still work, and `signIn()` rejects with the error. `network`

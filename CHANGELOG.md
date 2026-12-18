@@ -52,6 +52,14 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ### Docs
 
+- The guides name `@icp-sdk/auth` 12 beside 11, and the install lines ask
+  for `@icp-sdk/auth@^12.0.0`. 12's `AuthClient` is an `AuthLike` as it is:
+  core's type check and the core and react tests pass on it unchanged. The
+  Auth guide says what 12 does differently: with no `derivationOrigin`
+  option, it reads the derivation origin the page's origin declares at
+  `/.well-known/ii-derivation-origin`, so an app that serves that file signs
+  users in with that origin's principals. An app on 11 moves to 12 with no
+  change to its ic-reactor code.
 - The Vite plugin guide and the plugin's README name icp-cli 1.9.0, where
   they named 1.8.0, in the note on why a restarted network needs a restarted
   dev server. On 1.9.0 too, the managed network kept its root key across
@@ -60,6 +68,10 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ### Examples (not published)
 
+- `vite-wallet`, `next-ssr` and `canister-studio` accept `@icp-sdk/auth`
+  `^11.3.0 || ^12.0.0`, where they asked for `^11.3.0`. A fresh install, as
+  "Examples on the published packages" makes, gets 12; the workspace keeps
+  11.3.0, so CI runs them on both.
 - `vite-wallet` and `node-agent-tool` install icp-cli 1.9.0, where they
   installed 1.8.0, and the wallet's `icp.yaml` names that release's schema
   (the same schema as 1.8.0's). icp-cli 1.9.0 refuses some breaking Candid
