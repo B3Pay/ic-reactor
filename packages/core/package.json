@@ -67,7 +67,7 @@
   "peerDependencies": {
     "@meantjs/schema": "0.6.0",
     "@icp-sdk/core": "^6.1.4",
-    "@noble/curves": "^2.2.0",
+    "@noble/curves": "^2.5.1",
     "@tanstack/query-core": "^5.89.0"
   },
   "peerDependenciesMeta": {
@@ -79,9 +79,9 @@
     "@meantjs/schema": "0.6.0",
     "@icp-sdk/auth": "^11.3.0",
     "@icp-sdk/core": "^6.1.4",
-    "@noble/curves": "^2.2.0",
+    "@noble/curves": "^2.5.1",
     "@size-limit/preset-small-lib": "^13.1.1",
-    "@tanstack/query-core": "^5.108.7",
+    "@tanstack/query-core": "^5.108.8",
     "@types/node": "^26.6.12",
     "size-limit": "^13.1.1",
     "vitest": "^5.1.2"

@@ -19,8 +19,8 @@
     "@meantjs/schema": "0.6.0",
     "@ic-reactor/core": "^4.8.0",
     "@icp-sdk/core": "^6.1.4",
-    "@noble/curves": "^2.2.0",
-    "@tanstack/query-core": "^5.108.7"
+    "@noble/curves": "^2.5.1",
+    "@tanstack/query-core": "^5.108.8"
   },
   "devDependencies": {
     "@meantjs/cli": "0.5.1",
