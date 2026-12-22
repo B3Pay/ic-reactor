@@ -18,7 +18,31 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
-Nothing yet.
+### @ic-reactor/core
+
+#### Fixed
+
+- An update the client sends again after HTTP 429 or reject code 2 goes out as
+  the same signed request, which the Internet Computer runs at most once.
+  Before, each of the two re-sends was a new request. Such a refusal carries no
+  certificate, so it does not prove that the first request was not taken in,
+  and a write that was taken in all the same could run once for each request.
+  It also means one signature, and one wallet prompt, where there were up to
+  three. When the IC certifies a reject code 2, that request is settled, and
+  the client signs a new one as before.
+
+#### Changed
+
+- An update whose every send was refused this way rejects `outcome_unknown`
+  with `mayHaveExecuted: true`, where it rejected `not_delivered` with
+  `mayHaveExecuted: false`. Its `httpStatus` or `rejectCode` is the last
+  refusal's, its `cause` is the error of before, it carries `expiresAt`, and
+  `client.resendOf()` offers the write. The same holds when the call ends
+  while it waits to be sent again: `timeoutMs` passes, the caller changes, or
+  the client is disposed. An app that handles `outcome_unknown` as the guide
+  says (read the state back, never send again blindly) needs no change. One
+  that read a 429 on a write as "not sent, try again" has to read the state
+  back first. Reads, and calls to `aaaaa-aa`, are as before.
 
 ## core, react, vite-plugin, mcp 4.8.0
 

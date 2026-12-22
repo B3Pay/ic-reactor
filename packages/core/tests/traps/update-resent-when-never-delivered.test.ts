@@ -9,12 +9,15 @@
  * sends again after anything, and its re-send goes out as whoever is signed in
  * by then.
  *
- * The guarantee: after the two failures that prove the update never got in,
+ * The guarantee: after the two failures that say the update never got in,
  * reject code 2 (SYS_TRANSIENT) and HTTP 429, the client sends it again, at
  * most twice (after 300 ms, then 600 ms), and resolves with the reply of the
- * attempt that went through, with the ledger booking it once. Each re-send is
- * made for the caller of the first attempt: a user who switched account in
- * the meantime does not pay for it, the call is cancelled instead. To the
+ * attempt that went through, with the ledger booking it once. Such a refusal
+ * is one node's word unless the IC certified it, so the client sends the same
+ * signed request again, which the IC runs at most once, and a call that ends
+ * without an answer says the update may have executed. Each re-send is made
+ * for the caller of the first attempt: a user who switched account in the
+ * meantime does not pay for it, and nothing more is sent. To the
  * management canister `aaaaa-aa`, whose rejects prove nothing about what ran,
  * an update is never sent again. Failures that do not prove non-delivery are
  * in `update-not-resent.test.ts`.
@@ -73,7 +76,7 @@ describe.concurrent("an update that was never delivered", () => {
     expect(l.balances.get(ALICE)).toBe(1_000_000n - 500n - FEE)
   })
 
-  it("is sent again at most twice, and then fails as not delivered", async () => {
+  it("is sent again at most twice, and then may have executed", async () => {
     const l = setupLedger()
     l.refuseNext(429, 5)
 
@@ -81,9 +84,9 @@ describe.concurrent("an update that was never delivered", () => {
     await pastResendDelays()
 
     expect(failure).toMatchObject({
-      kind: "not_delivered",
+      kind: "outcome_unknown",
       httpStatus: 429,
-      mayHaveExecuted: false,
+      mayHaveExecuted: true,
     })
     // The first attempt and two re-sends; nothing booked.
     expect(l.calls()).toHaveLength(3)
@@ -123,8 +126,9 @@ describe.concurrent("an update that was never delivered", () => {
     await pastResendDelays()
 
     expect(failure).toMatchObject({
-      kind: "cancelled",
-      mayHaveExecuted: false,
+      kind: "outcome_unknown",
+      code: "caller_changed",
+      mayHaveExecuted: true,
     })
     // Nothing was sent for Bob, who was signed in when the wait ended, and
     // nothing again for Alice: the one request is the first, refused one.

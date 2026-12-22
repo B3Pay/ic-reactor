@@ -95,12 +95,15 @@ const TABLE: readonly {
     update: ["outcome_unknown", true],
     query: ["not_delivered", false],
   },
-  // A refusal of the request itself proves it never ran; a timeout or a gateway error does not.
+  // A 429 is sent again (twice) as the same request. Each refusal is one
+  // node's word, so the write may have run for all the client can prove.
   {
     failure: { http: 429 },
-    update: ["not_delivered", false],
+    update: ["outcome_unknown", true],
     query: ["not_delivered", false],
   },
+  // Another refusal of the request itself is final; a timeout or a gateway
+  // error does not say the write never ran.
   {
     failure: { http: 400 },
     update: ["not_delivered", false],

@@ -213,15 +213,15 @@ describe("a re-send that does not go through settles nothing", () => {
     readonly calls: readonly boolean[]
   }> = [
     {
-      name: "refused with HTTP 429 three times: not_delivered",
-      arm: (test) => test.refuseNext(429, 3),
+      name: "refused with HTTP 400: not_delivered",
+      arm: (test) => test.refuseNext(400),
       resendAttempt: {
         kind: "not_delivered",
         mayHaveExecuted: false,
-        httpStatus: 429,
+        httpStatus: 400,
       },
       got: /The re-send did not go through \(not_delivered: /,
-      calls: [false, true, true, true],
+      calls: [false, true],
     },
     {
       name: "rejected before the ledger ran it: reject code 3",

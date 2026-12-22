@@ -27,8 +27,8 @@
 //   instead, between the press and `mutate()`, it would leave a moment in
 //   which a second press builds a second transfer, with a memo of its own,
 //   and both are paid.
-// - No `retry` is added: the client re-sends an update only when the failure
-//   proves it never arrived, and any other re-send could pay twice.
+// - No `retry` is added: the client re-sends an update only after a refusal
+//   that says it never arrived, and any other re-send could pay twice.
 import type { ReactorError } from "@ic-reactor/core"
 import { useAuth, useClient } from "@ic-reactor/react"
 import { useMutation } from "@tanstack/react-query"

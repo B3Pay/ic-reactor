@@ -26,14 +26,14 @@ tabs:
   read with `parseUnits`). Arm a fault for the next transfer and watch the
   request log:
 
-| Fault                  | What the client does                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| reject code 4          | `rejected`, may have executed: it re-reads the balance, which shows nothing moved                       |
-| lost reply             | `outcome_unknown`, may have executed: the re-read shows the debit; sending it again answers `Duplicate` |
-| status 429 once        | re-sends once by itself (the request log shows two calls), and the transfer goes through                |
-| reject code 2 once     | the same single re-send                                                                                 |
-| status 429 three times | gives up after two re-sends: `not_delivered`, certainly not executed                                    |
-| (signed out)           | `unauthenticated`, refused before anything is sent                                                      |
+| Fault                  | What the client does                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| reject code 4          | `rejected`, may have executed: it re-reads the balance, which shows nothing moved                                          |
+| lost reply             | `outcome_unknown`, may have executed: the re-read shows the debit; sending it again answers `Duplicate`                    |
+| status 429 once        | re-sends once by itself (the request log shows two calls), and the transfer goes through                                   |
+| reject code 2 once     | the same single re-send                                                                                                    |
+| status 429 three times | gives up after two re-sends: `outcome_unknown`, and the re-read shows that nothing moved (core up to 4.8: `not_delivered`) |
+| (signed out)           | `unauthenticated`, refused before anything is sent                                                                         |
 
 When a transfer may have executed, "Send the same transfer again" is offered
 only while its sender is the caller. ICRC-1 deduplicates per sender account,

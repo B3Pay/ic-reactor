@@ -62,11 +62,13 @@ export const START_BALANCES: ReadonlyArray<readonly [Principal, bigint]> = [
  * - `lost-reply`: the transfer runs but its reply is lost on the way back:
  *   `outcome_unknown`, may have executed, and the re-read shows the debit.
  * - `http-429`: a boundary node throttles the first send (status 429). That
- *   proves it never got in, so the client sends it again once, by itself.
+ *   says it never got in, so the client sends it again once, by itself.
  * - `reject-2`: the system rejects the first send as transient (reject code
- *   2). Same proof, same single re-send.
+ *   2). The same single re-send.
  * - `http-429-x3`: throttled three times. The client re-sends at most twice,
- *   then gives up with `not_delivered`: certainly not executed.
+ *   then gives up with `outcome_unknown`: no node's refusal proves that the
+ *   transfer did not run, and the re-read shows that nothing moved. (Core up
+ *   to 4.8 rejects `not_delivered`.)
  */
 export type Fault =
   "reject-4" | "lost-reply" | "http-429" | "reject-2" | "http-429-x3"

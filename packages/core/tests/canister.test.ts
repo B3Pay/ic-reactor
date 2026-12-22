@@ -502,9 +502,10 @@ describe("what is sent again", () => {
     const { canister, replica } = shapesSetup()
     replica.refuseNext(429, 3)
     await expect(canister.bump(1n)).rejects.toMatchObject({
-      kind: "not_delivered",
+      kind: "outcome_unknown",
       httpStatus: 429,
-      mayHaveExecuted: false,
+      mayHaveExecuted: true,
+      cause: { kind: "not_delivered", httpStatus: 429 },
     })
     await pastResendDelays()
     expect(requestsFor(replica, "bump")).toHaveLength(3)
@@ -958,6 +959,116 @@ describe("an update the replica answers later", () => {
     expect(refusing.calls()).toBe(2)
     expect(requestsFor(replica, "bump")).toHaveLength(1)
   })
+
+  // A refusal with no certificate is one node's word: here the replica takes
+  // the call and runs it, and the node in front of it answers a refusal.
+  describe.each([
+    ["HTTP 429", () => new Response("slow down", { status: 429 })],
+    [
+      "reject code 2",
+      () =>
+        cborResponse({
+          status: "non_replicated_rejection",
+          reject_code: 2,
+          reject_message: "busy",
+        }),
+    ],
+  ] as const)("a write that ran and was answered %s", (_label, refusal) => {
+    const refusedAfter = (times: number, timeoutMs?: number) => {
+      const ran = vi.fn(([n]: readonly [bigint]) => ({
+        tag: "ok" as const,
+        value: n + 1n,
+      }))
+      const replica = replicaWith({ [SHAPES]: shapesCanister({ bump: ran }) })
+      let calls = 0
+      const auth = createTestAuth({ seed: 1 })
+      const client = clientWithAuth(
+        {
+          ...replica,
+          fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+            const answer = await replica.fetch(input, init)
+            if (!urlOf(input).endsWith("/call")) return answer
+            calls += 1
+            return calls <= times ? refusal() : answer
+          },
+        },
+        auth
+      )
+      const canister = client.canister<shapes.Actor>(shapes.actor, {
+        id: SHAPES,
+        ...(timeoutMs === undefined ? {} : { timeoutMs }),
+      })
+      const ids = () =>
+        new Set(requestsFor(replica, "bump").map((sent) => sent.requestId))
+      return { auth, canister, ids, ran, calls: () => calls }
+    }
+
+    it("runs once, and resolves with the reply of that run", async () => {
+      const t = refusedAfter(2)
+      await expect(t.canister.bump(1n)).resolves.toBe(2n)
+      expect(t.calls()).toBe(3)
+      expect(t.ids().size).toBe(1)
+      expect(t.ran).toHaveBeenCalledTimes(1)
+    })
+
+    it("runs once, and may have executed when every send is refused", async () => {
+      const t = refusedAfter(3)
+      const error = await t.canister.bump(1n).catch((e: unknown) => e)
+      expect(error).toMatchObject({
+        kind: "outcome_unknown",
+        mayHaveExecuted: true,
+        expiresAt: expect.any(BigInt),
+      })
+      expect(t.calls()).toBe(3)
+      expect(t.ran).toHaveBeenCalledTimes(1)
+    })
+
+    it("may have executed when the call ends before it is sent again", async () => {
+      const late = refusedAfter(1, 100)
+      const switched = refusedAfter(1)
+      const switching = switched.canister.bump(1n).catch((e: unknown) => e)
+      await vi.waitFor(() => expect(switched.calls()).toBe(1))
+      switched.auth.switchTo(2)
+      await expect(late.canister.bump(1n)).rejects.toMatchObject({
+        kind: "outcome_unknown",
+        mayHaveExecuted: true,
+        code: "timeout",
+      })
+      expect(await switching).toMatchObject({
+        kind: "outcome_unknown",
+        mayHaveExecuted: true,
+        code: "caller_changed",
+      })
+      expect([late.calls(), switched.calls()]).toEqual([1, 1])
+    })
+  })
+
+  it("signs an update anew after a certified SysTransient reject, which settles the request it answers", async () => {
+    let attempts = 0
+    const { canister, replica } = shapesSetup({
+      bump: ([n]) => {
+        attempts += 1
+        if (attempts === 1) replica.reject(2)
+        return { tag: "ok", value: n }
+      },
+    })
+    await expect(canister.bump(9n)).resolves.toBe(9n)
+    const ids = requestsFor(replica, "bump").map((sent) => sent.requestId)
+    expect(new Set(ids).size).toBe(2)
+  })
+
+  it("rejects an update not_delivered when the IC certified that no send of it ran", async () => {
+    const { canister, replica } = shapesSetup({ bump: () => replica.reject(2) })
+    // Refused twice with no proof, the request then reaches the IC, which
+    // settles it: no send of it ran.
+    replica.refuseNext(429, 2)
+    await expect(canister.bump(1n)).rejects.toMatchObject({
+      kind: "not_delivered",
+      rejectCode: 2,
+      mayHaveExecuted: false,
+    })
+    expect(requestsFor(replica, "bump")).toHaveLength(3)
+  })
 })
 
 describe("the target", () => {
@@ -1328,15 +1439,20 @@ describe("a call with timeoutMs", () => {
   /** A ledger whose transfers never answer, and a client calling it as Alice. */
   const heldLedger = (target: { timeoutMs?: number } = {}) => {
     const fake = ledgerCanister(new Map([[ALICE as string, 1_000_000n]]))
+    // No update is answered, until `rejects` has the IC reject each one.
+    let rejecting = false
     const replica = replicaWith({
-      [LEDGER]: { query: fake.query, update: () => new Promise(() => {}) },
+      [LEDGER]: {
+        query: fake.query,
+        update: () => (rejecting ? replica.reject(2) : new Promise(() => {})),
+      },
     })
     const client = clientAs(replica, alice)
     const ledger = client.canister<icrc1.Actor>(icrc1.actor, {
       id: LEDGER,
       ...target,
     })
-    return { replica, client, ledger }
+    return { replica, client, ledger, rejects: () => (rejecting = true) }
   }
 
   it("rejects a write whose request went out outcome_unknown, which may have executed, and offers it to resendOf", async () => {
@@ -1416,10 +1532,9 @@ describe("a call with timeoutMs", () => {
   })
 
   it("rejects a write that times out while it waits to be re-sent cancelled, and never sends it again", async () => {
-    // A 429 proves the first attempt was not delivered; the re-send would
-    // go out 300 ms later, after the timeout.
-    const { client, replica } = shapesSetup()
-    replica.refuseNext(429)
+    // A certified reject code 2 proves the first attempt did not run; the
+    // re-send would go out 300 ms later, after the timeout.
+    const { client, replica } = shapesSetup({ bump: () => replica.reject(2) })
     const bounded = client.canister<shapes.Actor>(shapes.actor, {
       id: SHAPES,
       timeoutMs: 100,
@@ -1433,9 +1548,7 @@ describe("a call with timeoutMs", () => {
     // At the timeout, not when the wait before the re-send would have ended.
     expect(Date.now() - started).toBeLessThan(280)
     await sleep(300 + 600 + 200)
-    expect(requestsFor(replica, "bump")).toMatchObject([
-      { refused: expect.stringContaining("429") },
-    ])
+    expect(requestsFor(replica, "bump")).toHaveLength(1)
   })
 
   it("rejects a write still waiting for its caller's identity cancelled, and sends nothing", async () => {
@@ -1462,7 +1575,7 @@ describe("a call with timeoutMs", () => {
   })
 
   it("keeps a re-send resendOf offered outcome_unknown when it times out before it goes out, and offers it again", async () => {
-    const { replica, client, ledger } = heldLedger({ timeoutMs: 50 })
+    const { replica, client, ledger, rejects } = heldLedger({ timeoutMs: 50 })
     const first = await within(
       ledger.icrc1_transfer(transferTo(BOB, 1n))
     ).catch((failure: unknown) => failure)
@@ -1471,10 +1584,10 @@ describe("a call with timeoutMs", () => {
       dedupedBy,
     })
     expect(offer).toBeDefined()
-    // A 429 proves the re-send was not delivered, and the timeout passes in
-    // the wait before it would go out again: the first attempt may still
+    // The IC certifies that the re-send did not run, and the timeout passes
+    // in the wait before it would go out again: the first attempt may still
     // have executed.
-    replica.refuseNext(429)
+    rejects()
     const again = await within(offer!.send()).catch(
       (failure: unknown) => failure
     )
@@ -1487,10 +1600,7 @@ describe("a call with timeoutMs", () => {
       client.resendOf(again, ledger, "icrc1_transfer", { dedupedBy })
     ).toBeDefined()
     await sleep(1_100)
-    expect(requestsFor(replica, "icrc1_transfer")).toMatchObject([
-      { methodName: "icrc1_transfer" },
-      { refused: expect.stringContaining("429") },
-    ])
+    expect(requestsFor(replica, "icrc1_transfer")).toHaveLength(2)
   })
 
   it("rejects a oneway whose request went out outcome_unknown, which may have executed", async () => {
@@ -1877,16 +1987,46 @@ describe("expiresAt on a write that got no answer", () => {
   }, 10_000)
 
   it("is the latest expiry of the sends of a write the client sent again", async () => {
-    const replica = replicaWith({ [SHAPES]: shapesCanister() })
+    // After a certified reject code 2 the write goes out as a new request,
+    // whose reply is lost.
+    const replica = replicaWith({
+      [SHAPES]: shapesCanister({
+        bump: () => {
+          replica.dropNextReply()
+          return replica.reject(2)
+        },
+      }),
+    })
     const sends = expiries(replica.fetch)
     const canister = shapesThrough(replica, sends.fetch)
-    replica.refuseNext(429)
-    replica.dropNextReply()
     const error = await canister.bump(1n).catch((caught: unknown) => caught)
     expect(error).toMatchObject({ kind: "outcome_unknown" })
     expect(sends.seen).toHaveLength(2)
     const latest = sends.seen.reduce((a, b) => (a > b ? a : b))
     expect((error as { expiresAt?: bigint }).expiresAt).toBe(latest)
+  })
+
+  it("is the expiry its one request was signed with, for a write refused each time it was sent", async () => {
+    const replica = replicaWith({ [SHAPES]: shapesCanister() })
+    const sends = expiries(replica.fetch)
+    const now = Date.now()
+    const clock = vi.spyOn(Date, "now")
+    try {
+      // The clock is three minutes on by the re-sends, so a request signed
+      // for one of them would expire later.
+      const canister = shapesThrough(replica, (input, init) => {
+        const answer = sends.fetch(input, init)
+        clock.mockImplementation(() => now + 180_000)
+        return answer
+      })
+      replica.refuseNext(429, 3)
+      const error = await canister.bump(1n).catch((caught: unknown) => caught)
+      expect(error).toMatchObject({ kind: "outcome_unknown", httpStatus: 429 })
+      expect(sends.seen).toHaveLength(1)
+      expect((error as { expiresAt?: bigint }).expiresAt).toBe(sends.seen[0])
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   it("is a resendOf re-send's own expiry when that send is lost too", async () => {
@@ -2051,9 +2191,8 @@ describe("expiresAt on a write that got no answer", () => {
     expect((error as { expiresAt?: bigint }).expiresAt).toBe(sends.seen[0])
   })
 
-  it("is absent on a write that timed out before it went out", async () => {
-    const { client, replica } = shapesSetup()
-    replica.refuseNext(429)
+  it("is absent on a write that timed out before it went out again", async () => {
+    const { client, replica } = shapesSetup({ bump: () => replica.reject(2) })
     const bounded = client.canister<shapes.Actor>(shapes.actor, {
       id: SHAPES,
       timeoutMs: 100,
@@ -2077,7 +2216,7 @@ describe("expiresAt on a write that got no answer", () => {
     expect(refused).toMatchObject({ kind: "invalid_args" })
     expect(refused).not.toHaveProperty("expiresAt")
 
-    replica.refuseNext(429, 3)
+    replica.refuseNext(400)
     const neverIn = await canister.bump(1n).catch((caught: unknown) => caught)
     expect(neverIn).toMatchObject({ kind: "not_delivered" })
     expect(neverIn).not.toHaveProperty("expiresAt")

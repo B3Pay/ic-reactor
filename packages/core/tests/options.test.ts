@@ -1680,6 +1680,8 @@ describe("timeoutMs", () => {
 
   /** A ledger whose transfers and balances never answer. */
   const held = () => {
+    // No update is answered, until `rejects` has the IC reject each one.
+    let rejecting = false
     const fake = ledgerCanister(new Map([[ALICE as string, 1_000_000n]]))
     const replica = replicaWith({
       [LEDGER]: {
@@ -1687,10 +1689,14 @@ describe("timeoutMs", () => {
           method === "icrc1_balance_of"
             ? new Promise(() => {})
             : fake.query!(method, arg, context),
-        update: () => new Promise(() => {}),
+        update: () => (rejecting ? replica.reject(2) : new Promise(() => {})),
       },
     })
-    return { replica, client: clientAs(replica, alice) }
+    return {
+      replica,
+      client: clientAs(replica, alice),
+      rejects: () => (rejecting = true),
+    }
   }
   const transfer = (amount: bigint): icrc1.TransferArg => ({
     to: { owner: BOB, subaccount: null },
@@ -1740,7 +1746,7 @@ describe("timeoutMs", () => {
   )
 
   it("keeps a mutation re-sending an offered write outcome_unknown when it times out before it goes out", async () => {
-    const { replica, client } = held()
+    const { replica, client, rejects } = held()
     const ledger = client.canister<icrc1.Actor>(icrc1.actor, { id: LEDGER })
     const mutation = new MutationObserver(
       client.queryClient,
@@ -1754,7 +1760,7 @@ describe("timeoutMs", () => {
       dedupedBy,
     })
     expect(offer).toBeDefined()
-    replica.refuseNext(429)
+    rejects()
     const again = await within(mutation.mutate(offer!.arg)).catch(
       (failure: unknown) => failure
     )

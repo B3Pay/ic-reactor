@@ -21,7 +21,7 @@ export const KIND_INFO: Readonly<
   not_delivered: {
     title: "Not delivered",
     meaning:
-      "The replica or a boundary node refused the request (HTTP 4xx other than 408, 429 included), the IC could not take it in (reject code 2), or a read got no answer. Nothing ran.",
+      "The replica or a boundary node refused the request (HTTP 4xx other than 408), the IC could not take it in (reject code 2), or a read got no answer. Nothing ran.",
   },
   outcome_unknown: {
     title: "Outcome unknown",

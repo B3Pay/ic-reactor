@@ -537,7 +537,7 @@ describe("a re-send that did not run", () => {
   // write it re-sends may have run all the same, so the outcome stays
   // unknown, and the write stays offered (#960).
   for (const how of ["mutate", "send"] as const) {
-    it(`keeps the unknown outcome after a lost reply when the re-send by ${how}() is throttled, and offers it again`, async () => {
+    it(`keeps the unknown outcome after a lost reply when the re-send by ${how}() is turned away, and offers it again`, async () => {
       const t = setup()
       const mutation = new MutationObserver(
         t.client.queryClient,
@@ -555,32 +555,31 @@ describe("a re-send that did not run", () => {
       const again = offerFor(first)
       expect(again).toBeDefined()
 
-      // Throttled on every attempt, the client's own re-sends included.
-      t.refuseNext(429, { method: "icrc1_transfer", times: 3 })
+      t.refuseNext(400, { method: "icrc1_transfer" })
       const invalidate = vi.spyOn(t.client.queryClient, "invalidateQueries")
-      const throttled =
+      const turnedAway =
         how === "mutate"
           ? await mutation.mutate(again!.arg).catch((e: unknown) => e)
           : await again!.send().catch((e: unknown) => e)
-      expect(throttled).toMatchObject({
+      expect(turnedAway).toMatchObject({
         kind: "outcome_unknown",
         mayHaveExecuted: true,
-        httpStatus: 429,
+        httpStatus: 400,
         cause: { kind: "not_delivered", mayHaveExecuted: false },
       })
-      expect(isReactorError(throttled, t.ledger, "icrc1_transfer")).toBe(true)
-      expect((throttled as { expiresAt?: bigint }).expiresAt).toBe(
+      expect(isReactorError(turnedAway, t.ledger, "icrc1_transfer")).toBe(true)
+      expect((turnedAway as { expiresAt?: bigint }).expiresAt).toBe(
         (first as { expiresAt?: bigint }).expiresAt
       )
       if (how === "mutate") {
-        expect(mutation.getCurrentResult().error).toBe(throttled)
+        expect(mutation.getCurrentResult().error).toBe(turnedAway)
         // A write that may have run refreshes its reads.
         expect(invalidate).toHaveBeenCalled()
       }
 
       // Still offered, and the next re-send learns from the ledger that the
       // first attempt ran.
-      const next = offerFor(throttled)
+      const next = offerFor(turnedAway)
       expect(next?.arg).toBe(again!.arg)
       await expect(next!.send()).rejects.toMatchObject({
         kind: "canister_err",
@@ -676,34 +675,33 @@ describe("a re-send that did not run", () => {
     expect(second).toMatchObject({ kind: "outcome_unknown" })
     expect(expiryOf(second)! > expiryOf(first)!).toBe(true)
 
-    // The next re-send of the write is throttled: what may still start is
+    // The next re-send of the write is turned away: what may still start is
     // the second send, until its expiry.
-    t.refuseNext(429, { method: "icrc1_transfer", times: 3 })
-    const throttled = await offer(first)!
+    t.refuseNext(400, { method: "icrc1_transfer" })
+    const turnedAway = await offer(first)!
       .send()
       .catch((e: unknown) => e)
-    expect(throttled).toMatchObject({
+    expect(turnedAway).toMatchObject({
       kind: "outcome_unknown",
       mayHaveExecuted: true,
-      httpStatus: 429,
+      httpStatus: 400,
     })
-    expect(expiryOf(throttled)).toBe(expiryOf(second))
+    expect(expiryOf(turnedAway)).toBe(expiryOf(second))
   })
 
-  it("leaves a first send that is throttled not delivered, and a re-send the ledger answers known", async () => {
+  it("leaves a first send that is turned away not delivered, and a re-send the ledger answers known", async () => {
     const t = setup()
-    // A first send: a 429 proves it never ran, and nothing else did either.
-    t.refuseNext(429, { method: "icrc1_transfer", times: 3 })
-    const throttled = await t.ledger
+    t.refuseNext(400, { method: "icrc1_transfer" })
+    const refused = await t.ledger
       .icrc1_transfer(transfer())
       .catch((e: unknown) => e)
-    expect(throttled).toMatchObject({
+    expect(refused).toMatchObject({
       kind: "not_delivered",
       mayHaveExecuted: false,
-      httpStatus: 429,
+      httpStatus: 400,
     })
     expect(
-      t.client.resendOf(throttled, t.ledger, "icrc1_transfer", { dedupedBy })
+      t.client.resendOf(refused, t.ledger, "icrc1_transfer", { dedupedBy })
     ).toBeUndefined()
 
     // A re-send that ran: the ledger's answer is the outcome.

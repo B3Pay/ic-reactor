@@ -322,7 +322,7 @@ describe("the faults the page arms, as the client reports them", () => {
     expect(transferCalls(sandbox)).toHaveLength(2)
   })
 
-  it("gives up after three refusals with status 429 as not_delivered, which certainly did not execute", async () => {
+  it("gives up after three refusals with status 429, and the re-read shows that nothing moved", async () => {
     const sandbox = setup()
 
     const { before, after, error } = await transferAsThePageDoes(
@@ -331,9 +331,9 @@ describe("the faults the page arms, as the client reports them", () => {
       "http-429-x3"
     )
 
-    expect(error?.kind).toBe("not_delivered")
+    // Core up to 4.8 took three refusals for proof that it did not run.
+    expect(["outcome_unknown", "not_delivered"]).toContain(error?.kind)
     expect(error?.httpStatus).toBe(429)
-    expect(error?.mayHaveExecuted).toBe(false)
     expect(after).toBe(before)
     // The first send and the two re-sends the client allows itself.
     expect(transferCalls(sandbox)).toHaveLength(3)

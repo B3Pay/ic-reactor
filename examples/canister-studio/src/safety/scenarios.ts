@@ -372,9 +372,9 @@ await again.send()
 const throttled: Scenario = {
   id: "http-429",
   title: "HTTP 429: the client re-sends once, by itself",
-  rule: "The client itself re-sends an update, at most twice, only after a failure proving the canister never got it (reject code 2, status 429); any other failure is final.",
+  rule: "The client itself re-sends an update, at most twice, only after a refusal that says the canister never got it (reject code 2, status 429); any other failure is final.",
   narrative:
-    "The boundary node throttles the first transfer with HTTP 429 before any canister sees it. That status proves the update never got in, so the client waits briefly and sends the same request again on its own: the mutation still has retry: false, and the caller sees one success. The log shows two calls, the first refused.",
+    "The boundary node throttles the first transfer with HTTP 429 before any canister sees it. That status says the update never got in, so the client waits briefly and sends the same request again on its own: the mutation still has retry: false, and the caller sees one success. The log shows two calls, the first refused.",
   expected:
     "Ok (block index) after 2 icrc1_transfer calls, the first refused 429.",
   code: `refuseNext(429, { method: "icrc1_transfer" })
