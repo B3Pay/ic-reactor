@@ -154,9 +154,10 @@ function run(command, args, options) {
  * Runs `test` (and, with `testName`, only the tests whose name matches it) in
  * a package copy and reads vitest's JSON report.
  *
- * @returns {Promise<{ passed: string[], failed: string[], broken: string[], output: string }>}
- *   `broken` are the test files that failed to load (a syntax error or a throw
- *   at import), which no assertion explains.
+ * @returns {Promise<{ passed: string[], failed: string[], reasons: string[], broken: string[], output: string }>}
+ *   `reasons` says why each test of `failed` did, in the same order: the first
+ *   line of its error. `broken` are the test files that failed to load (a
+ *   syntax error or a throw at import), which no assertion explains.
  */
 export async function runVitest(copy, { test, testName }) {
   const entry = join(copy.dir, "node_modules", "vitest", "vitest.mjs")
@@ -185,6 +186,7 @@ export async function runVitest(copy, { test, testName }) {
   const result = JSON.parse(readFileSync(report, "utf8"))
   const passed = []
   const failed = []
+  const reasons = []
   const broken = []
   for (const file of result.testResults ?? []) {
     const tests = file.assertionResults ?? []
@@ -194,10 +196,15 @@ export async function runVitest(copy, { test, testName }) {
     for (const t of tests) {
       const name = t.fullName ?? t.title
       if (t.status === "passed") passed.push(name)
-      else if (t.status === "failed") failed.push(name)
+      else if (t.status === "failed") {
+        failed.push(name)
+        reasons.push(
+          String(t.failureMessages?.[0] ?? "no message").split("\n")[0]
+        )
+      }
     }
   }
-  return { passed, failed, broken, output }
+  return { passed, failed, reasons, broken, output }
 }
 
 const withCopy = async (repoRoot, packageDir, work) => {
@@ -270,7 +277,11 @@ export async function verifyFaults({
           `${entry.id}: ${where(entry)} does not pass without the fault, so its result under the fault means nothing:\n    ` +
           [
             ...before.broken,
-            ...before.failed.map((name) => `failed: ${name}`),
+            // Why, too: a test that fails here now and then passes when it is
+            // run again, so this line may be all there is to go by.
+            ...before.failed.map(
+              (name, i) => `failed: ${name}: ${before.reasons[i]}`
+            ),
           ].join("\n    "),
       }
     }

@@ -22,6 +22,7 @@ import { foldsCase } from "../src/generate.js"
 import { icReactor, type IcReactorPluginOptions } from "../src/index.js"
 import { startFakeIc } from "./fake-ic.js"
 import {
+  RUN_ENDS,
   createApp,
   LEDGER_DID,
   PING_DID,
@@ -292,7 +293,7 @@ describe("a missing didFile", () => {
 
     // A save after it is the user's, and regenerates.
     server.watcher.emit("change", file)
-    await vi.waitFor(() => expect(generatorRuns()).toBe(2))
+    await vi.waitFor(() => expect(generatorRuns()).toBe(2), RUN_ENDS)
     expect(lines.filter((line) => line.startsWith("error:"))).toEqual([])
   })
 })
@@ -388,7 +389,7 @@ describe("one didFile under two paths", () => {
     expect(generatorRuns()).toBe(2)
 
     server.watcher.emit("change", path.join(app.root, "linked/ledger.did"))
-    await vi.waitFor(() => expect(generatorRuns()).toBe(4))
+    await vi.waitFor(() => expect(generatorRuns()).toBe(4), RUN_ENDS)
     expect(lines).toContainEqual(
       expect.stringContaining("linked/ledger.did changed, regenerating a, b")
     )
@@ -434,12 +435,14 @@ describe("one didFile under two paths", () => {
 
     fs.rmSync(path.join(app.root, "did/ledger.did"))
     server.watcher.emit("unlink", path.join(app.root, "linked/ledger.did"))
-    await vi.waitFor(() =>
-      expect(lines).toContainEqual(
-        expect.stringContaining(
-          "- a (did/ledger.did), b (linked/ledger.did): the .did file was deleted"
-        )
-      )
+    await vi.waitFor(
+      () =>
+        expect(lines).toContainEqual(
+          expect.stringContaining(
+            "- a (did/ledger.did), b (linked/ledger.did): the .did file was deleted"
+          )
+        ),
+      RUN_ENDS
     )
     expect(generatorRuns()).toBe(2)
   })
@@ -468,7 +471,7 @@ describe("one didFile under two paths", () => {
     await vi.waitFor(() => expect(regenerating("ping.did")).toHaveLength(1), {
       timeout: 10_000,
     })
-    await vi.waitFor(() => expect(generatorRuns()).toBe(6))
+    await vi.waitFor(() => expect(generatorRuns()).toBe(6), RUN_ENDS)
     expect(regenerating("ledger.did")).toHaveLength(1)
     expect(lines.filter((line) => line.startsWith("error:"))).toEqual([])
   })

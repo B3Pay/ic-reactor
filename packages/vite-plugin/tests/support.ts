@@ -35,6 +35,12 @@ export const BROKEN_DID = "service : { greet : (text) -> (text query\n"
 /** A `.did` the generator accepts, for a canister that is not the point of a test. */
 export const PING_DID = "service : { ping : () -> () };\n"
 
+/**
+ * For a `vi.waitFor` on something a run of the plugin does: a real generator
+ * run takes most of the second it waits by default, and more on a busy machine.
+ */
+export const RUN_ENDS = { timeout: 10_000 }
+
 const FAKE_CLI = path.join(HERE, "fixtures", "fake-cli")
 
 /**

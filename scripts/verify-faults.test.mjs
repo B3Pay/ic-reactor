@@ -286,7 +286,11 @@ describe("verifyFaults", () => {
     const result = await verify(root, [entry({ search: "return a + b + 1" })])
     assert.equal(result.failures.length, 1)
     assert.match(result.failures[0], /does not pass without the fault/)
-    assert.match(result.failures[0], /failed: arithmetic adds/)
+    // With the reason, which a test that passes when run again tells nowhere else.
+    assert.match(
+      result.failures[0],
+      /failed: arithmetic adds: AssertionError: expected \d+ to be \d+/
+    )
   })
 
   it("fails when no test matches", async () => {
