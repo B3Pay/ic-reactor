@@ -37,6 +37,7 @@ import {
   requestsFor,
   serve,
   sleep,
+  timeOutInTheResendWait,
 } from "./canister-helpers.js"
 import { withIdentity } from "./client-helpers.js"
 import { icEnvCookie, stubNoWindow, stubPage } from "./network-helpers.js"
@@ -1029,6 +1030,7 @@ describe("an update the replica answers later", () => {
       const switching = switched.canister.bump(1n).catch((e: unknown) => e)
       await vi.waitFor(() => expect(switched.calls()).toBe(1))
       switched.auth.switchTo(2)
+      timeOutInTheResendWait(100)
       await expect(late.canister.bump(1n)).rejects.toMatchObject({
         kind: "outcome_unknown",
         mayHaveExecuted: true,
@@ -1539,14 +1541,14 @@ describe("a call with timeoutMs", () => {
       id: SHAPES,
       timeoutMs: 100,
     })
-    const started = Date.now()
+    const waits = timeOutInTheResendWait(100)
     await expect(within(bounded.bump(1n))).rejects.toMatchObject({
       kind: "cancelled",
       mayHaveExecuted: false,
       code: "timeout",
     })
     // At the timeout, not when the wait before the re-send would have ended.
-    expect(Date.now() - started).toBeLessThan(280)
+    expect(waits).toEqual({ begun: 1, ended: 0 })
     await sleep(300 + 600 + 200)
     expect(requestsFor(replica, "bump")).toHaveLength(1)
   })
@@ -1588,6 +1590,7 @@ describe("a call with timeoutMs", () => {
     // in the wait before it would go out again: the first attempt may still
     // have executed.
     rejects()
+    timeOutInTheResendWait(50)
     const again = await within(offer!.send()).catch(
       (failure: unknown) => failure
     )

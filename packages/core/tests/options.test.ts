@@ -37,6 +37,7 @@ import {
   requestsFor,
   serve,
   sleep,
+  timeOutInTheResendWait,
   type HandWritten,
 } from "./canister-helpers.js"
 import { withIdentity } from "./client-helpers.js"
@@ -47,6 +48,7 @@ import { icEnvCookie, stubPage } from "./network-helpers.js"
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   focusManager.setFocused(undefined)
   onlineManager.setOnline(true)
 })
@@ -1761,6 +1763,7 @@ describe("timeoutMs", () => {
     })
     expect(offer).toBeDefined()
     rejects()
+    timeOutInTheResendWait(50)
     const again = await within(mutation.mutate(offer!.arg)).catch(
       (failure: unknown) => failure
     )
