@@ -59,7 +59,8 @@ export default [
     // With a read walked through its pages, queryOptions(..., { pages }): measured 98,305 B (97,923 B before, +382 B), so the limit moved from 97,930 B to 98.31 kB.
     // With @icp-sdk/core 6.1.4 required, which checks every node of a certificate's hash tree and stops deeply nested Candid opt values from making a decode slow: measured 98,414 B (98,305 B before, +109 B), so the limit moved from 98,310 B to 98.42 kB.
     // With the lockfile's peers at the versions npm installs on 2026-12-14, and no change in ic-reactor's own code (@noble/curves and @noble/hashes 2.5.0, and @scure/* 2.5, for 2.4.0, +448 B; @tanstack/query-core 5.108.7 for 5.108.4, +0 B): measured 98,862 B (98,414 B before, +448 B), so the limit moved from 98,420 B to 98.87 kB.
-    limit: "98.87 kB",
+    // With a refused update sent again as the same signed request, and a write's latest expiry kept on every error of it: measured 98,922 B (98,862 B before, +60 B), so the limit moved from 98,870 B to 98.93 kB.
+    limit: "98.93 kB",
     gzip: true,
   },
   {
@@ -109,7 +110,8 @@ export default [
     // With a read walked through its pages, queryOptions(..., { pages }): measured 99,646 B (99,260 B before, +386 B), so the limit moved from 99,260 B to 99.65 kB.
     // With @icp-sdk/core 6.1.4 required, which checks every node of a certificate's hash tree and stops deeply nested Candid opt values from making a decode slow: measured 99,763 B (99,646 B before, +117 B), so the limit moved from 99,650 B to 99.77 kB.
     // With the lockfile's peers at the versions npm installs on 2026-12-14, and no change in ic-reactor's own code (@noble/curves and @noble/hashes 2.5.0, and @scure/* 2.5, for 2.4.0, +378 B; @tanstack/query-core and @tanstack/react-query 5.108.7 for 5.108.4, +0 B): measured 100,141 B (99,763 B before, +378 B), so the limit moved from 99,770 B to 100.15 kB.
-    limit: "100.15 kB",
+    // With a refused update sent again as the same signed request, and a write's latest expiry kept on every error of it: measured 100,209 B (100,141 B before, +68 B), so the limit moved from 100,150 B to 100.21 kB.
+    limit: "100.21 kB",
     gzip: true,
     ignore: ["react", "react/jsx-runtime"],
   },
