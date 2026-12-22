@@ -1057,10 +1057,19 @@
     "package": "core",
     "test": "tests/testing-test-client.test.ts",
     "testName": "loses the reply to the next update only, and the handler ran exactly once",
-    "why": "an update re-sent after any failure, a lost reply included: the first send ran the handler, and the re-send runs it a second time",
-    "file": "src/call.ts",
-    "search": "          ? !management && retryUpdate(error, resends)",
-    "replace": "          ? !management && resends < UPDATE_RESEND_DELAYS_MS.length"
+    "why": "an update re-sent as a new request after any failure, a lost reply included: the first send ran the handler, and the re-send runs it a second time",
+    "edits": [
+      {
+        "file": "src/call.ts",
+        "search": "          ? !management && retryUpdate(error, resends)",
+        "replace": "          ? !management && resends < UPDATE_RESEND_DELAYS_MS.length"
+      },
+      {
+        "file": "src/call.ts",
+        "search": "    const earlier = SIGNED.get(call.arg)\n",
+        "replace": "    const earlier = undefined as HttpAgentRequest | undefined\n"
+      }
+    ]
   },
   {
     "id": "ir4b-client-disposes-an-auth-it-never-built",
