@@ -30,6 +30,10 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
   It also means one signature, and one wallet prompt, where there were up to
   three. When the IC certifies a reject code 2, that request is settled, and
   the client signs a new one as before.
+- The error of a re-send `client.resendOf()` offered, when that send may have
+  run too, carries the latest `expiresAt` of the write's sends. It carried its
+  own, which is the earlier one when the device's clock was set back in
+  between.
 
 #### Changed
 

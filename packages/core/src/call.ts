@@ -480,14 +480,11 @@ export const invoke = (
     ) {
       UNKNOWN_WRITES.set(error, request)
       // Each send of the write may start until its own expiry, so the write
-      // it re-sends keeps the latest.
+      // it re-sends keeps the latest, and so does this error: the host's
+      // clock may have gone back since an earlier send was signed.
       const first = firstOf(request)
-      if (
-        first.expiresAt === undefined ||
-        (error.expiresAt ?? 0n) > first.expiresAt
-      ) {
-        first.expiresAt = error.expiresAt
-      }
+      keepLatest(first, error.expiresAt)
+      withExpiry(error, first.expiresAt)
     }
     throw fromCanister(error, request.canister)
   })
@@ -814,13 +811,9 @@ interface Sent {
   count?: number
 }
 
-/** Records the ingress expiry a send was signed with, keeping the latest. */
-function recordExpiry(sent: Sent, expiry: unknown): void {
-  if (!Expiry.isExpiry(expiry)) return
-  const value = expiry.toBigInt()
-  if (sent.expiresAt === undefined || value > sent.expiresAt) {
-    sent.expiresAt = value
-  }
+/** Keeps `expiresAt` as the write's, when it is later than the one it has. */
+function keepLatest(write: { expiresAt?: bigint }, expiresAt = 0n): void {
+  if (expiresAt > (write.expiresAt ?? 0n)) write.expiresAt = expiresAt
 }
 
 /**
@@ -849,7 +842,10 @@ function watchSends(agent: HttpAgent): void {
     const write = body.arg && signing.get(body.arg)
     if (!write) return
     if (write.signal?.aborted) throw abortReason(write.signal)
-    recordExpiry(write.sent, body.ingress_expiry)
+    // The ingress expiry this send is signed with.
+    if (Expiry.isExpiry(body.ingress_expiry)) {
+      keepLatest(write.sent, body.ingress_expiry.toBigInt())
+    }
   })
 }
 

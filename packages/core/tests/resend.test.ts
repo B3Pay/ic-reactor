@@ -532,6 +532,8 @@ describe("client.resendOf", () => {
   })
 })
 
+type Setup = ReturnType<typeof setup>
+
 describe("a re-send that did not run", () => {
   // A refused or turned-away re-send proves only that it did not run. The
   // write it re-sends may have run all the same, so the outcome stays
@@ -688,6 +690,28 @@ describe("a re-send that did not run", () => {
     })
     expect(expiryOf(turnedAway)).toBe(expiryOf(second))
   })
+
+  it.each([
+    ["is refused each time it is sent", (t: Setup) => t.refuseNext(429, 3)],
+    ["is lost", (t: Setup) => t.dropNextReply()],
+  ] as const)(
+    "carries the latest expiry of the write's sends when a re-send signed after the clock went back %s",
+    async (_label, fail) => {
+      const t = setup()
+      const first = await lostTransfer(t)
+      const now = Date.now()
+      vi.spyOn(Date, "now").mockImplementation(() => now - 120_000)
+      fail(t)
+      const again = await t.client
+        .resendOf(first, t.ledger, "icrc1_transfer", { dedupedBy })!
+        .send()
+        .catch((e: unknown) => e)
+      expect(again).toMatchObject({
+        kind: "outcome_unknown",
+        expiresAt: (first as { expiresAt?: bigint }).expiresAt,
+      })
+    }
+  )
 
   it("leaves a first send that is turned away not delivered, and a re-send the ledger answers known", async () => {
     const t = setup()
