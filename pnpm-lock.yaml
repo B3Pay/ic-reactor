@@ -176,10 +176,10 @@ importers:
   examples/canister-studio:
     dependencies:
       '@ic-reactor/core':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/core
       '@ic-reactor/react':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/react
       '@icp-sdk/auth':
         specifier: ^11.3.0 || ^12.0.0
@@ -219,7 +219,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@ic-reactor/vite-plugin':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/vite-plugin
       '@testing-library/dom':
         specifier: ^10.4.2
@@ -255,10 +255,10 @@ importers:
   examples/icrc-ledger:
     dependencies:
       '@ic-reactor/core':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/core
       '@ic-reactor/react':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/react
       '@icp-sdk/core':
         specifier: ^6.1.4
@@ -280,7 +280,7 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@ic-reactor/vite-plugin':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/vite-plugin
       '@meantjs/cli':
         specifier: 0.5.1
@@ -319,10 +319,10 @@ importers:
   examples/next-ssr:
     dependencies:
       '@ic-reactor/core':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/core
       '@ic-reactor/react':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/react
       '@icp-sdk/auth':
         specifier: ^11.3.0 || ^12.0.0
@@ -386,7 +386,7 @@ importers:
   examples/node-agent-tool:
     dependencies:
       '@ic-reactor/core':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/core
       '@icp-sdk/core':
         specifier: ^6.1.4
@@ -420,10 +420,10 @@ importers:
   examples/vite-wallet:
     dependencies:
       '@ic-reactor/core':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/core
       '@ic-reactor/react':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/react
       '@icp-sdk/auth':
         specifier: ^11.3.0 || ^12.0.0
@@ -445,7 +445,7 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@ic-reactor/vite-plugin':
-        specifier: ^4.8.0
+        specifier: ^4.8.1
         version: link:../../packages/vite-plugin
       '@icp-sdk/icp-cli':
         specifier: 1.9.0

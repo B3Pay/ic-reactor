@@ -18,6 +18,24 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
+Nothing yet.
+
+## core, react, vite-plugin, mcp 4.8.1
+
+Prepared on 2026-12-25. 4.8.1 is a patch: it fixes how `@ic-reactor/core`
+sends an update again after HTTP 429 or reject code 2. The re-send is now the
+same signed request, so the Internet Computer runs the update at most once,
+where a write that had been taken in all the same could run up to three
+times. An update refused every time now rejects `outcome_unknown` and not
+`not_delivered`, because such a refusal does not prove that it never ran.
+`@ic-reactor/mcp` sends its updates through core, so its fix is core 4.8.1.
+The release adds no export and removes none, no peer range moves, the Meant
+peers stay `@meantjs/schema` 0.6.0 and `@meantjs/cli` 0.5.1, and committed
+modules do not change. Core is 22,217 B gzipped (22,129 B in 4.8.0).
+
+Every app that sends updates should install it. Its code changes only where
+it reads a 429 on a write as "not sent": see "Changed" below.
+
 ### @ic-reactor/core
 
 #### Fixed
