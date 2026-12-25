@@ -137,8 +137,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@icp-sdk/icp-cli':
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 1.11.0
+        version: 1.11.0
       '@meantjs/cli':
         specifier: 0.5.1
         version: 0.5.1(@meantjs/schema@0.6.0)
@@ -402,8 +402,8 @@ importers:
         version: 5.108.7
     devDependencies:
       '@icp-sdk/icp-cli':
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 1.11.0
+        version: 1.11.0
       '@meantjs/cli':
         specifier: 0.5.1
         version: 0.5.1(@meantjs/schema@0.6.0)
@@ -448,8 +448,8 @@ importers:
         specifier: ^4.8.1
         version: link:../../packages/vite-plugin
       '@icp-sdk/icp-cli':
-        specifier: 1.9.0
-        version: 1.9.0
+        specifier: 1.11.0
+        version: 1.11.0
       '@meantjs/cli':
         specifier: 0.5.1
         version: 0.5.1(@meantjs/schema@0.6.0)
@@ -1344,28 +1344,28 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  '@icp-sdk/icp-cli-darwin-arm64@1.9.0':
-    resolution: {integrity: sha512-c4XSU7n5ocQrYK/ix0hIzAtJWtv7IGhfucUSNwePTKNAN6JhQuNzM12vyyp+svXaQ7vEgA5pQZdxIkVqlrgSFw==}
+  '@icp-sdk/icp-cli-darwin-arm64@1.11.0':
+    resolution: {integrity: sha512-EVN696tA7u4EeA27uIca08QwXJ1CuiNawv+jl3bYxYs1Fv7NRPSRjg1cf+zsS9snQmQgiaavpX6beD0klWCD7g==}
     cpu: [arm64]
     os: [darwin]
 
-  '@icp-sdk/icp-cli-linux-arm64@1.9.0':
-    resolution: {integrity: sha512-/HULGtnHiasgGmznPOaTW+X9FAhu6q8fyYtP/gYONCiaAcejKKsGMxMf6XNW7YzaNENE3cDCmjpB5wBKqnlC/w==}
+  '@icp-sdk/icp-cli-linux-arm64@1.11.0':
+    resolution: {integrity: sha512-qFYu45qdwmXe7ZiWuipFCaboR7DSSToUclnPi7rCypiMqtQ6413z0tQL3gghx1NXr8q1nvreGPa731ZZE/2k6g==}
     cpu: [arm64]
     os: [linux]
 
-  '@icp-sdk/icp-cli-linux-x64@1.9.0':
-    resolution: {integrity: sha512-E5vvPGgPspX1rbVs6TsW+TD+Cdi583zIr+QWFwOD1uXLCsIK018jCy+/1/HpM6qrFy4lO9bcjUI5h5YzfPjYkA==}
+  '@icp-sdk/icp-cli-linux-x64@1.11.0':
+    resolution: {integrity: sha512-wxCjezV4MMfvtSyQ3qsePTVabX51NTE7JV6JIk3cwz1z/t6gjOMkHmK90B89zOTs25uLVSQn9g4AVqm/igGFcw==}
     cpu: [x64]
     os: [linux]
 
-  '@icp-sdk/icp-cli-win32-x64@1.9.0':
-    resolution: {integrity: sha512-YIfkKrtAquWaWFoQAC+fxpi5oJOlWe9pP/eBTHp0zRLCRijXix8v0Mkha/pzwVw8NGeyxO8xUwKiECln9JDCzw==}
+  '@icp-sdk/icp-cli-win32-x64@1.11.0':
+    resolution: {integrity: sha512-uACuZ1R1jGM+XFjn+lNORPMpFBi3qsuTNpuEHlRBa+puD63kZ04fFnlFhzjVRtKn9OruIr3N9mB4c0KbwA3cNw==}
     cpu: [x64]
     os: [win32]
 
-  '@icp-sdk/icp-cli@1.9.0':
-    resolution: {integrity: sha512-2tv6GpH16/fkV5SCe+bAEQj4/mu+k5MP1X0lk4x8bD6pUSzInKoHwkUP7d+yR/jDWrXJM9r3Eshiq+9W7WeBYQ==}
+  '@icp-sdk/icp-cli@1.11.0':
+    resolution: {integrity: sha512-TeVQ3dEW55rLaJvlLHBkONEx+fM3M1j+tn8AXBCa+JT7OGdPI+pnQWlNbjkgIpjLK64SinSz8s7fOymRPuZcdA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -5756,24 +5756,24 @@ snapshots:
       '@icp-sdk/ic-wasm-linux-x64': 1.0.0
       '@icp-sdk/ic-wasm-win32-x64': 1.0.0
 
-  '@icp-sdk/icp-cli-darwin-arm64@1.9.0':
+  '@icp-sdk/icp-cli-darwin-arm64@1.11.0':
     optional: true
 
-  '@icp-sdk/icp-cli-linux-arm64@1.9.0':
+  '@icp-sdk/icp-cli-linux-arm64@1.11.0':
     optional: true
 
-  '@icp-sdk/icp-cli-linux-x64@1.9.0':
+  '@icp-sdk/icp-cli-linux-x64@1.11.0':
     optional: true
 
-  '@icp-sdk/icp-cli-win32-x64@1.9.0':
+  '@icp-sdk/icp-cli-win32-x64@1.11.0':
     optional: true
 
-  '@icp-sdk/icp-cli@1.9.0':
+  '@icp-sdk/icp-cli@1.11.0':
     optionalDependencies:
-      '@icp-sdk/icp-cli-darwin-arm64': 1.9.0
-      '@icp-sdk/icp-cli-linux-arm64': 1.9.0
-      '@icp-sdk/icp-cli-linux-x64': 1.9.0
-      '@icp-sdk/icp-cli-win32-x64': 1.9.0
+      '@icp-sdk/icp-cli-darwin-arm64': 1.11.0
+      '@icp-sdk/icp-cli-linux-arm64': 1.11.0
+      '@icp-sdk/icp-cli-linux-x64': 1.11.0
+      '@icp-sdk/icp-cli-win32-x64': 1.11.0
 
   '@icp-sdk/signer@6.1.1(@icp-sdk/core@6.1.4)':
     dependencies:
