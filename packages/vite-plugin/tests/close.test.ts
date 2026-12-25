@@ -8,7 +8,13 @@ import path from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { Plugin } from "vite"
 import { icReactor } from "../src/index.js"
-import { createApp, recordingLogger, startDev, type App } from "./support.js"
+import {
+  RUN_ENDS,
+  createApp,
+  recordingLogger,
+  startDev,
+  type App,
+} from "./support.js"
 
 let app: App | undefined
 
@@ -53,7 +59,10 @@ describe("a generator that is running when the dev server closes", () => {
     // A save starts a run that hangs, and another save queues behind it.
     fs.writeFileSync(a, "HANG\n")
     running.server.watcher.emit("change", a)
-    await vi.waitFor(() => expect(hungPids(app!.root)).toHaveLength(1))
+    await vi.waitFor(
+      () => expect(hungPids(app!.root)).toHaveLength(1),
+      RUN_ENDS
+    )
     running.server.watcher.emit("change", a)
     const [pid] = hungPids(app.root)
     const send = vi.spyOn(running.server.ws, "send")
@@ -89,7 +98,10 @@ describe("a generator that is running when the dev server closes", () => {
     const a = path.join(app.root, "did/a.did")
     fs.writeFileSync(a, "HANG\n")
     first.server.watcher.emit("change", a)
-    await vi.waitFor(() => expect(hungPids(app!.root)).toHaveLength(1))
+    await vi.waitFor(
+      () => expect(hungPids(app!.root)).toHaveLength(1),
+      RUN_ENDS
+    )
     const [pid] = hungPids(app.root)
     try {
       await first.close()

@@ -35,6 +35,12 @@ export const BROKEN_DID = "service : { greet : (text) -> (text query\n"
 /** A `.did` the generator accepts, for a canister that is not the point of a test. */
 export const PING_DID = "service : { ping : () -> () };\n"
 
+/**
+ * For a `vi.waitFor` on something a run of the plugin does: a real generator
+ * run takes most of the second it waits by default, and more on a busy machine.
+ */
+export const RUN_ENDS = { timeout: 10_000 }
+
 const FAKE_CLI = path.join(HERE, "fixtures", "fake-cli")
 
 /**
@@ -52,14 +58,25 @@ const NO_WATCHER = (
  * Remove a test's temporary directory. On Windows a file in it can still be
  * open for a moment after the process or watcher that held it ended, and the
  * removal fails with EBUSY or EPERM, which Node tries again on (#905).
+ *
+ * A file Vite writes to `node_modules/.vite` during the removal fails it with
+ * ENOTEMPTY, and Node's tries, a second in all, never look for new files. So
+ * a removal that failed starts over, which takes the new file as well.
  */
 export function removeDirectory(directory: string): void {
-  fs.rmSync(directory, {
-    recursive: true,
-    force: true,
-    maxRetries: 10,
-    retryDelay: 100,
-  })
+  for (let tries = 1; ; tries += 1) {
+    try {
+      fs.rmSync(directory, {
+        recursive: true,
+        force: true,
+        maxRetries: 4,
+        retryDelay: 100,
+      })
+      return
+    } catch (error) {
+      if (tries === 6) throw error
+    }
+  }
 }
 
 /**

@@ -15,6 +15,7 @@ import type { Plugin } from "vite"
 import { MEANT_CLI_VERSION } from "../src/generate.js"
 import { icReactor, type IcReactorPluginOptions } from "../src/index.js"
 import {
+  RUN_ENDS,
   BROKEN_DID,
   createApp,
   get,
@@ -181,8 +182,9 @@ describe("generation under vite dev", () => {
     server.watcher.emit("change", a)
 
     const moduleOfA = path.join(app.root, "src/canisters/a.ts")
-    await vi.waitFor(() =>
-      expect(fs.readFileSync(moduleOfA, "utf-8")).toContain("more")
+    await vi.waitFor(
+      () => expect(fs.readFileSync(moduleOfA, "utf-8")).toContain("more"),
+      RUN_ENDS
     )
     expect(generatorRuns()).toEqual([[a, b], [a]])
 
@@ -221,11 +223,16 @@ describe("generation under vite dev", () => {
       "service : { ping : () -> (); more : () -> () };\n"
     )
     server.watcher.emit("change", shared)
-    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2))
-    await vi.waitFor(() =>
-      expect(
-        fs.readFileSync(path.join(app.root, "src/canisters/icrc1.ts"), "utf-8")
-      ).toContain("more")
+    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2), RUN_ENDS)
+    await vi.waitFor(
+      () =>
+        expect(
+          fs.readFileSync(
+            path.join(app.root, "src/canisters/icrc1.ts"),
+            "utf-8"
+          )
+        ).toContain("more"),
+      RUN_ENDS
     )
     await new Promise((resolve) => setTimeout(resolve, 200))
 
@@ -262,7 +269,7 @@ describe("generation under vite dev", () => {
 
     // `git checkout` and most editors' atomic saves arrive as an add.
     server.watcher.emit("add", path.join(app.root, "did/b.did"))
-    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2))
+    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2), RUN_ENDS)
     expect(generatorRuns()[1]).toEqual([path.join(app.root, "did/b.did")])
   })
 
@@ -302,7 +309,7 @@ describe("generation under vite dev", () => {
     expect(generated()).toBe(1)
 
     server.watcher.emit("change", a)
-    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2))
+    await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2), RUN_ENDS)
     // The second run is in flight now.
     server.watcher.emit("change", a)
     server.watcher.emit("change", a)
@@ -392,8 +399,9 @@ describe("generation under vite dev", () => {
       const bad = path.join(app.root, "did/bad.did")
       fs.writeFileSync(bad, PING_DID)
       server.watcher.emit("change", bad)
-      await vi.waitFor(() =>
-        expect(send).toHaveBeenCalledWith({ type: "full-reload" })
+      await vi.waitFor(
+        () => expect(send).toHaveBeenCalledWith({ type: "full-reload" }),
+        RUN_ENDS
       )
       send.mockClear()
       client.send.mockClear()
@@ -419,8 +427,9 @@ describe("generation under vite dev", () => {
         socket.addEventListener("message", (event) =>
           messages.push(JSON.parse(String(event.data)))
         )
-        await vi.waitFor(() =>
-          expect(messages.map(({ type }) => type)).toContain("error")
+        await vi.waitFor(
+          () => expect(messages.map(({ type }) => type)).toContain("error"),
+          RUN_ENDS
         )
         return messages
       }
@@ -472,10 +481,12 @@ describe("generation under vite dev", () => {
       server.watcher.emit("change", a)
 
       // The overlay that listed both is replaced by one that lists b alone.
-      await vi.waitFor(() =>
-        expect(send).toHaveBeenCalledWith(
-          errorPayload("could not generate 1 of 2 canisters")
-        )
+      await vi.waitFor(
+        () =>
+          expect(send).toHaveBeenCalledWith(
+            errorPayload("could not generate 1 of 2 canisters")
+          ),
+        RUN_ENDS
       )
       const [{ err }] = send.mock.calls[
         send.mock.calls.length - 1
@@ -489,8 +500,9 @@ describe("generation under vite dev", () => {
       const b = path.join(app.root, "did/b.did")
       fs.writeFileSync(b, PING_DID)
       server.watcher.emit("change", b)
-      await vi.waitFor(() =>
-        expect(send).toHaveBeenCalledWith({ type: "full-reload" })
+      await vi.waitFor(
+        () => expect(send).toHaveBeenCalledWith({ type: "full-reload" }),
+        RUN_ENDS
       )
     })
 
@@ -518,7 +530,7 @@ describe("generation under vite dev", () => {
       fs.rmSync(a)
       server.watcher.emit("unlink", a)
 
-      await vi.waitFor(() => expect(errors()).toHaveLength(1))
+      await vi.waitFor(() => expect(errors()).toHaveLength(1), RUN_ENDS)
       expect(errors()[0]).toMatch(
         /could not generate 1 of 1 canisters:\n {2}- a \(did\/a\.did\): the \.did file was deleted/
       )
@@ -539,8 +551,9 @@ describe("generation under vite dev", () => {
       send.mockClear()
       fs.writeFileSync(a, PING_DID)
       server.watcher.emit("add", a)
-      await vi.waitFor(() =>
-        expect(send).toHaveBeenCalledWith({ type: "full-reload" })
+      await vi.waitFor(
+        () => expect(send).toHaveBeenCalledWith({ type: "full-reload" }),
+        RUN_ENDS
       )
       expect(generatorRuns()).toHaveLength(2)
       expect(errors()).toHaveLength(1)
@@ -560,7 +573,7 @@ describe("generation under vite dev", () => {
       const a = path.join(app.root, "did/a.did")
       server.watcher.emit("unlink", a)
       server.watcher.emit("add", a)
-      await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2))
+      await vi.waitFor(() => expect(generatorRuns()).toHaveLength(2), RUN_ENDS)
       await new Promise((resolve) => setTimeout(resolve, 200))
 
       expect(lines.filter((line) => line.startsWith("error:"))).toEqual([])
@@ -594,8 +607,9 @@ describe("generation under vite dev", () => {
       fs.writeFileSync(shared, PING_DID)
       server.watcher.emit("change", shared)
 
-      await vi.waitFor(() =>
-        expect(send).toHaveBeenCalledWith({ type: "full-reload" })
+      await vi.waitFor(
+        () => expect(send).toHaveBeenCalledWith({ type: "full-reload" }),
+        RUN_ENDS
       )
       // No overlay listing the second canister replaced the reload, and a
       // browser that connects now is handed none.
@@ -629,13 +643,18 @@ describe("generation under vite dev", () => {
     // Saving the broken file again fails again, and fixing it succeeds.
     const bad = path.join(app.root, "did/bad.did")
     server.watcher.emit("change", bad)
-    await vi.waitFor(() =>
-      expect(lines.filter((line) => line.startsWith("error:"))).toHaveLength(2)
+    await vi.waitFor(
+      () =>
+        expect(lines.filter((line) => line.startsWith("error:"))).toHaveLength(
+          2
+        ),
+      RUN_ENDS
     )
     fs.writeFileSync(bad, PING_DID)
     server.watcher.emit("change", bad)
-    await vi.waitFor(() =>
-      expect(exists(app, "src/canisters/bad.ts")).toBe(true)
+    await vi.waitFor(
+      () => expect(exists(app, "src/canisters/bad.ts")).toBe(true),
+      RUN_ENDS
     )
   })
 
@@ -796,10 +815,12 @@ describe("generation under vite build", () => {
     let finished = false
     void result.then(() => (finished = true))
 
-    await vi.waitFor(() =>
-      expect(lines).toContain(
-        "warn: ic-reactor: `meant` (did/a.did): progress: step 1 (fake)"
-      )
+    await vi.waitFor(
+      () =>
+        expect(lines).toContain(
+          "warn: ic-reactor: `meant` (did/a.did): progress: step 1 (fake)"
+        ),
+      RUN_ENDS
     )
     expect(finished).toBe(false)
     await result
