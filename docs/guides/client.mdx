@@ -455,8 +455,8 @@ A target is `{ id }` or `{ name }`, plus an optional `certified`:
 ### Re-sends
 
 A direct call re-sends itself only when the failure shows it is safe. An update
-is re-sent after a reject code 2 or an HTTP 429, at most twice, and never from
-the management canister. A direct read is re-sent after a retryable failure, at
+is re-sent after a reject code 2 or an HTTP 429, at most twice, as the same
+signed request, and never to the management canister. A direct read is re-sent after a retryable failure, at
 most twice. Everything else is final. [Writes](/docs/ic-reactor/guides/writes/) has the
 rules; direct calls never touch a cache.
 
@@ -558,8 +558,8 @@ exactly one end. Narrow on `phase`:
   `isReactorError(event.error, canister, method)` types its `err`.
 - `sends` is how many requests the call sent. It is 0 when the client refused
   the call first or the signer declined to sign it, and more than 1 when a
-  request failed in a way that proves it was not delivered and the client
-  sent the call again ([Re-sends](#re-sends)). The reads of an update's
+  request was refused, or a read failed, in a way that lets the client send
+  the call again ([Re-sends](#re-sends)). The reads of an update's
   status that follow its request are not counted. A retry TanStack Query
   makes of a query function is a new call, with an `id` of its own.
 - `at` is `Date.now()` when the call was made. `ms` is how long the call took,

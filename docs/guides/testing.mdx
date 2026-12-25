@@ -249,14 +249,14 @@ describe("a transfer under failure", () => {
     expect(sends()[1]?.refused).toBeUndefined()
   })
 
-  it("gives up after three 429s: not delivered, certainly not run", async () => {
+  it("gives up after three 429s: the client cannot prove it never ran", async () => {
     const ledger = test.client.canister<Actor>(actor, { id: LEDGER })
     test.refuseNext(429, 3)
 
     await expect(ledger.icrc1_transfer(arg)).rejects.toMatchObject({
-      kind: "not_delivered",
+      kind: "outcome_unknown",
       httpStatus: 429,
-      mayHaveExecuted: false,
+      mayHaveExecuted: true,
     })
     expect(sends()).toHaveLength(3) // the first send and the two re-sends the client allows itself
   })

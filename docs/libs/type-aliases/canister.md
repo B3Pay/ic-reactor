@@ -7,7 +7,7 @@ prev: true
 
 > **Canister**\<`A`\> = `{ readonly [K in keyof A]: A[K] extends (args: infer P) => Promise<infer R> ? (args: P) => Promise<Unwrap<R>> : never }` & `object`
 
-Defined in: [core/src/types.ts:208](https://github.com/B3Pay/ic-reactor/blob/1bca3a85424b6e1fb8194636a7ec37a10e6c872c/packages/core/src/types.ts#L208)
+Defined in: [core/src/types.ts:209](https://github.com/B3Pay/ic-reactor/blob/d733631eac8c8f83ef7f9faa91b8f03ea9f6663c/packages/core/src/types.ts#L209)
 
 A canister, as `client.canister<Actor>(actor, target)` returns it: a frozen
 object with one plain async method per Candid method of the service, typed
@@ -22,9 +22,10 @@ rejects the `Err` one as a `ReactorError` of kind `"canister_err"`, whose
 `err` is typed.
 
 Every failure rejects with a `ReactorError`; read `mayHaveExecuted` before
-trying a write again. An update re-sends itself only when the failure proves
-the first attempt never got in (reject code 2, or HTTP 429, from any
-canister but `aaaaa-aa`), at most twice; a direct read re-sends only after a
+trying a write again. An update re-sends itself only after a refusal
+that says it never got in (reject code 2, or HTTP 429, from any canister but
+`aaaaa-aa`), at most twice, and as the same signed request, which the IC
+runs at most once; a direct read re-sends only after a
 failure the classifier marks retryable, at most twice.
 
 ## Type Parameters

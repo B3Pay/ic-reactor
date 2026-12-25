@@ -544,8 +544,8 @@ A failed transfer ends one of three ways, and the page says which:
 - A time that cannot be read is the mutation's error, with
   `mayHaveExecuted: false`: nothing was sent, and the page says "Not sent".
 - There is no `retry` on the mutation, and there must not be one. The client
-  re-sends a transfer itself only after a failure that proves the ledger never
-  got it. See [Errors and mayHaveExecuted](/docs/ic-reactor/guides/errors/).
+  re-sends a transfer itself only after a refusal that says the ledger never
+  got it, and as the same signed request, which runs at most once. See [Errors and mayHaveExecuted](/docs/ic-reactor/guides/errors/).
 
 ## 7. Test it without a network
 

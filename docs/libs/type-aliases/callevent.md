@@ -7,7 +7,7 @@ prev: true
 
 > **CallEvent** = \{ `phase`: `"start"`; `id`: `number`; `via`: `"query"` \| `"mutation"` \| `"direct"` \| `"func"`; `canisterId`: `string`; `method`: `string`; `mode`: `"query"` \| `"composite_query"` \| `"update"` \| `"oneway"`; `certified`: `boolean`; `caller`: `string`; `args`: readonly `unknown`[]; `resendOf`: `boolean`; `at`: `number`; \} \| \{ `phase`: `"success"`; `id`: `number`; `data`: `unknown`; `sends`: `number`; `ms`: `number`; \} \| \{ `phase`: `"error"`; `id`: `number`; `error`: [`ReactorError`](/docs/ic-reactor/libs/type-aliases/reactorerror/)\<`unknown`\>; `sends`: `number`; `ms`: `number`; \} \| \{ `phase`: `"cancelled"`; `id`: `number`; `error`: [`ReactorError`](/docs/ic-reactor/libs/type-aliases/reactorerror/)\<`unknown`\>; `sends`: `number`; `ms`: `number`; \}
 
-Defined in: [core/src/client.ts:345](https://github.com/B3Pay/ic-reactor/blob/1bca3a85424b6e1fb8194636a7ec37a10e6c872c/packages/core/src/client.ts#L345)
+Defined in: [core/src/client.ts:345](https://github.com/B3Pay/ic-reactor/blob/d733631eac8c8f83ef7f9faa91b8f03ea9f6663c/packages/core/src/client.ts#L345)
 
 One event of a canister call, as [Client.onCall](/docs/ic-reactor/libs/interfaces/client/#oncall) hands it to a
 listener. A call is two events with the same `id`: a `start`, and then
@@ -134,9 +134,9 @@ it, with the `Ok` payload in place of a result variant.
 
 > `readonly` **sends**: `number`
 
-How many requests the call sent: 1, or more when a request failed in
-a way that proves it was not delivered and the client sent the call
-again. The call's own requests count, a query or a call request, and
+How many requests the call sent: 1, or more when a request was
+refused, or a read failed, in a way that lets the client send the
+call again. The call's own requests count, a query or a call request, and
 not the reads of an update's status that follow one.
 
 #### ms
