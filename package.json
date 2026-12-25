@@ -76,6 +76,7 @@
       "brace-expansion": "^5.0.11",
       "compression": "^1.8.2",
       "devalue": "^5.9.3",
+      "domutils": "^4.1.2",
       "fast-uri": "^3.1.8",
       "h3": "^1.15.9",
       "parse5": "^8.1.1",
