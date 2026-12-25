@@ -51,7 +51,8 @@ export default [
     // With client.onCall() and the CallEvent type (#1093): measured 20,628 B (20,078 B before, +550 B), so the limit moved from 20,080 B to 20.63 kB.
     // With identity attributes through one client (#917: `anonymous` and `attributes` on a canister target, client.requestAttributes()): measured 21,761 B (20,628 B before, +1,133 B), so the limit moved from 20,630 B to 21.77 kB.
     // With a read walked through its pages, queryOptions(..., { pages }): measured 22,129 B (21,761 B before, +368 B), so the limit moved from 21,770 B to 22.13 kB.
-    limit: "22.13 kB",
+    // With a refused update sent again as the same signed request, and a write's latest expiry kept on every error of it: measured 22,217 B (22,129 B before, +88 B), so the limit moved from 22,130 B to 22.22 kB.
+    limit: "22.22 kB",
     gzip: true,
   },
 ]

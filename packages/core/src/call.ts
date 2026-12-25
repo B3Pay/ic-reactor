@@ -302,12 +302,12 @@ export interface CallRequest {
    * direct call's `timeoutMs` (on its canister target), or a mutation's.
    * When it passes, the call stops waiting as if {@link signal} had aborted,
    * and rejects with code `"timeout"`: `cancelled` with nothing executed,
-   * except while an attempt of an update (or a oneway) is out, which may
+   * except once an attempt of an update (or a oneway) is out, which may
    * have been delivered, and for a re-send of an offered write ({@link again})
    * at any point, whose earlier attempt may have run: `outcome_unknown` with
-   * `mayHaveExecuted: true`, the same as the polling bound. Nothing is ever sent again for it: the
-   * re-sends of {@link resend} only follow a failure that proves the attempt
-   * was not delivered, and the wait before one is a wait of this call.
+   * `mayHaveExecuted: true`, the same as the polling bound. Nothing is ever
+   * sent again for it: the wait before a re-send of {@link resend} is a wait
+   * of this call.
    */
   readonly timeoutMs?: number
   /**
@@ -317,7 +317,11 @@ export interface CallRequest {
    * unmounting.
    *
    * An update (or oneway) is re-sent only when `retryUpdate` says so: reject
-   * code 2 or HTTP 429 before the request got in, at most twice. A call to
+   * code 2 or HTTP 429 before the request got in, at most twice, and as the
+   * same signed request, which the IC runs at most once: neither refusal is
+   * certified, so neither proves that the IC did not take the request. Only
+   * after a certified reject code 2 is it signed anew. A call that ends with
+   * no answer after such a refusal rejects `outcome_unknown`. A call to
    * `aaaaa-aa` is never re-sent: its reject codes prove nothing about what ran
    * (see `classifyError`), so its every outcome is left to the app. A read is
    * re-sent after any failure the classifier marks retryable, at most twice.
@@ -476,14 +480,11 @@ export const invoke = (
     ) {
       UNKNOWN_WRITES.set(error, request)
       // Each send of the write may start until its own expiry, so the write
-      // it re-sends keeps the latest.
+      // it re-sends keeps the latest, and so does this error: the host's
+      // clock may have gone back since an earlier send was signed.
       const first = firstOf(request)
-      if (
-        first.expiresAt === undefined ||
-        (error.expiresAt ?? 0n) > first.expiresAt
-      ) {
-        first.expiresAt = error.expiresAt
-      }
+      keepLatest(first, error.expiresAt)
+      withExpiry(error, first.expiresAt)
     }
     throw fromCanister(error, request.canister)
   })
@@ -639,10 +640,14 @@ async function run(
   let timer: ReturnType<typeof setTimeout> | undefined
   let timedOut = false
   // Whether an attempt is out, and may be in the IC: from the moment it is
-  // handed to the agent until it fails. A failure that lets the call re-send
-  // proves the attempt was not delivered, so a timeout during the wait
-  // before a re-send finds nothing out.
+  // handed to the agent, and on through the wait before a re-send while
+  // `doubt` holds.
   let out = false
+  // Whether the write's request may be in the IC although it was refused: the
+  // refusal that lets the call send it again (`retryUpdate`) is one node's
+  // word, with no certificate. However the call then ends with no answer, the
+  // write may have executed.
+  let doubt = false
   let end: (() => void) | undefined
   if (ms !== undefined) {
     const stop = new AbortController()
@@ -702,13 +707,12 @@ async function run(
         if (timedOut) {
           throw withExpiry(timedOutError(where, write && out), sends.expiresAt)
         }
-        out = false
         if (signal?.aborted && !isReactorError(error)) {
           throw notSent(where, "the call was cancelled")
         }
-        // After `out`, so that a bound that passes while the time is read
-        // leaves the failure as it was classified: nothing is out by then.
-        // Only a request of `agent` fails in a way `resync` acts on.
+        // A bound that passes while the time is read leaves the failure as it
+        // was classified. Only a request of `agent` fails in a way `resync`
+        // acts on.
         await resync(
           agent as HttpAgent,
           synced,
@@ -716,12 +720,25 @@ async function run(
           asRecord(error).cause,
           signal
         )
+        // A read is signed anew, and so is a write whose request the IC
+        // certified it rejected: that one did not run, and never will.
+        if (!write || isCertifiedReject(asRecord(error).cause)) {
+          SIGNED.delete(call.arg)
+          doubt = false
+        }
         const resend =
           request.resend &&
           (write
             ? !management && retryUpdate(error, resends)
             : resends < UPDATE_RESEND_DELAYS_MS.length && isRetryable(error))
-        if (!resend) throw write ? withExpiry(error, sends.expiresAt) : error
+        if (!resend) {
+          throw doubt && !(error as ReactorError).mayHaveExecuted
+            ? resendDidNotRun(error as ReactorError, sends.expiresAt)
+            : write
+              ? withExpiry(error, sends.expiresAt)
+              : error
+        }
+        out = doubt = SIGNED.has(call.arg)
       }
     }
   } finally {
@@ -758,6 +775,10 @@ const notSent = (
     reason: `${lead} before it was sent`,
   })
 
+/** Whether `error` is a reject the IC certified: the request it answers is done. */
+const isCertifiedReject = (error: unknown): boolean =>
+  error instanceof RejectError && error.code instanceof CertifiedRejectErrorCode
+
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -790,13 +811,9 @@ interface Sent {
   count?: number
 }
 
-/** Records the ingress expiry a send was signed with, keeping the latest. */
-function recordExpiry(sent: Sent, expiry: unknown): void {
-  if (!Expiry.isExpiry(expiry)) return
-  const value = expiry.toBigInt()
-  if (sent.expiresAt === undefined || value > sent.expiresAt) {
-    sent.expiresAt = value
-  }
+/** Keeps `expiresAt` as the write's, when it is later than the one it has. */
+function keepLatest(write: { expiresAt?: bigint }, expiresAt = 0n): void {
+  if (expiresAt > (write.expiresAt ?? 0n)) write.expiresAt = expiresAt
 }
 
 /**
@@ -825,16 +842,35 @@ function watchSends(agent: HttpAgent): void {
     const write = body.arg && signing.get(body.arg)
     if (!write) return
     if (write.signal?.aborted) throw abortReason(write.signal)
-    recordExpiry(write.sent, body.ingress_expiry)
+    // The ingress expiry this send is signed with.
+    if (Expiry.isExpiry(body.ingress_expiry)) {
+      keepLatest(write.sent, body.ingress_expiry.toBigInt())
+    }
   })
 }
 
 /**
- * The signed call request of a write's current attempt, by the encoded
- * argument the agent put into it (as {@link signing}): what {@link reconcile}
- * sends again, so the IC sees the same request id.
+ * The signed call request of a write, by the encoded argument the agent put
+ * into it (as {@link signing}): what a re-send and {@link reconcile} send
+ * again, so the IC sees the same request id and runs it at most once.
  */
 const SIGNED = new WeakMap<Uint8Array, HttpAgentRequest>()
+
+/** The fields of a signed call request. */
+const contentOf = (signed: HttpAgentRequest) =>
+  (signed.body as unknown as { content: { sender: Principal } }).content
+
+/**
+ * Hands the agent `signed` as it is, instead of signing anew. Each send is
+ * counted in `sent`, when there is one that counts.
+ */
+const asSigned = (signed: HttpAgentRequest, sent?: Sent): Identity => ({
+  getPrincipal: () => contentOf(signed).sender,
+  transformRequest: () => {
+    if (sent?.count !== undefined) sent.count += 1
+    return Promise.resolve(signed)
+  },
+})
 
 /**
  * Notes `signed`, a request as its caller's identity signed it, which the
@@ -845,11 +881,11 @@ const SIGNED = new WeakMap<Uint8Array, HttpAgentRequest>()
  * a query, the only ones with an argument. That is one for each request the
  * call path has an agent send, and one for a request the agent signs anew by
  * itself, after it read the IC's time. A request the signer declined is never
- * counted, nor one sent again as it was signed ({@link reconcile}, which
- * hands the agent an identity of its own).
+ * counted, nor one {@link reconcile} sends again as it was signed. One sent
+ * again after a refusal is, by {@link asSigned}.
  *
- * A write's call request is kept for {@link reconcile}; any other request is
- * not kept.
+ * A write's call request is kept to be sent again ({@link SIGNED}); any other
+ * request is not kept.
  */
 export function keepSigned(request: HttpAgentRequest, signed: unknown): void {
   const arg = (request.body as { arg?: unknown }).arg
@@ -959,10 +995,13 @@ async function dispatch(
       return response.reply.arg
     }
     watchSends(agent)
-    signing.set(call.arg, { sent, signal: call.signal })
-    // Only a request signed for this attempt is ever sent again: one an
-    // earlier attempt signed was refused, or its signer has since declined.
-    SIGNED.delete(call.arg)
+    // An attempt after a refusal sends the request that was refused: the
+    // refusal is no proof that the IC did not take it, and a new one would
+    // run the write a second time if it did.
+    const earlier = SIGNED.get(call.arg)
+    // A re-send carries the expiry it was signed with, which `sent` already
+    // holds: the agent's fresh one, which is never sent, is not recorded.
+    signing.set(call.arg, { sent: earlier ? {} : sent, signal: call.signal })
     const options = {
       methodName: call.methodName,
       arg: call.arg,
@@ -974,7 +1013,11 @@ async function dispatch(
     let submitted: SubmitResponse
     try {
       submitted = await untilAborted(
-        agent.call(call.canisterId, options),
+        agent.call(
+          call.canisterId,
+          options,
+          earlier && asSigned(earlier, sent)
+        ),
         call.signal
       )
     } catch (error) {
@@ -1056,16 +1099,8 @@ async function reconcile(
   current: () => Promise<unknown>
 ): Promise<Uint8Array | undefined> {
   const signal = call.signal
-  const requestId = requestIdOf(
-    (signed.body as unknown as { content: Record<string, unknown> }).content
-  )
-  // Hands the agent the request already signed, instead of signing anew.
-  const same: Identity = {
-    getPrincipal: () =>
-      (signed.body as unknown as { content: { sender: Principal } }).content
-        .sender,
-    transformRequest: () => Promise.resolve(signed),
-  }
+  const requestId = requestIdOf(contentOf(signed))
+  const same = asSigned(signed)
   // One strategy for every round, so its five-minute bound covers them all.
   const waits = defaultStrategy()
   const strategy: PollStrategy = (canisterId, id, status) =>
@@ -1076,9 +1111,7 @@ async function reconcile(
   // holds: the agent's fresh one, which is never sent, is not recorded.
   signing.set(call.arg, { sent: {}, signal })
   const definite = (error: unknown) =>
-    signal?.aborted === true ||
-    (error instanceof RejectError &&
-      error.code instanceof CertifiedRejectErrorCode)
+    signal?.aborted === true || isCertifiedReject(error)
   for (const delay of RECONCILE_DELAYS_MS) {
     await untilAborted(sleep(delay), signal)
     try {

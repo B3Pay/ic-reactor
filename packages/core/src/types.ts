@@ -192,9 +192,10 @@ declare const actorType: unique symbol
  * `err` is typed.
  *
  * Every failure rejects with a `ReactorError`; read `mayHaveExecuted` before
- * trying a write again. An update re-sends itself only when the failure proves
- * the first attempt never got in (reject code 2, or HTTP 429, from any
- * canister but `aaaaa-aa`), at most twice; a direct read re-sends only after a
+ * trying a write again. An update re-sends itself only after a refusal
+ * that says it never got in (reject code 2, or HTTP 429, from any canister but
+ * `aaaaa-aa`), at most twice, and as the same signed request, which the IC
+ * runs at most once; a direct read re-sends only after a
  * failure the classifier marks retryable, at most twice.
  *
  * @example

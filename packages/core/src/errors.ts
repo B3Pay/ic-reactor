@@ -435,7 +435,10 @@ export const timedOutError = (
   })
 
 /**
- * The error of a re-send of a write `client.resendOf()` offered that did not
+ * The error of a write that was refused, and may have run all the same: its
+ * request was refused before with no proof that the IC did not take it (the
+ * call path's own re-sends, `run` in `call.ts`), or it re-sends an earlier one.
+ * The second is a re-send of a write `client.resendOf()` offered that did not
  * run: refused before it went out (`caller_changed`, `target_changed`,
  * `arg_changed`, `client_disposed`, a `timeout` before it went out, and any
  * other refusal before sending), or turned away (an HTTP 4xx, reject code 1
@@ -848,6 +851,11 @@ const withDetail = (lead: string, detail: string): string =>
  * | a request that could not be built or signed (CBOR or DER encoding, an invalid identity, no `fetch`, no canister id) | `not_delivered` | false / false |
  * | the signer did not sign a request (a declined prompt: {@link notSigned}) | `not_delivered` | false / false |
  *
+ * The table is of one attempt. An update refused with HTTP 429, or with a
+ * reject 2 that no certificate holds, is sent again as the same request, and
+ * the call that ends with no answer after that rejects `outcome_unknown`
+ * ({@link resendDidNotRun}): the refusal is one node's word.
+ *
  * A canister that does not exist also sets `code: "canister_not_found"`, and
  * changes nothing else. The IC says it in one of two ways. For a canister id
  * outside every subnet's range, a boundary node answers HTTP 400 with a body
@@ -1081,14 +1089,18 @@ export const isRetryable = (error: unknown): error is ReactorError =>
 export const UPDATE_RESEND_DELAYS_MS: readonly [300, 600] = [300, 600]
 
 /**
- * Whether an update may be sent again. Every attempt at an update is a new
- * request id, so the IC cannot tell a retry from a second call and runs both.
- * A re-send is safe only when the failure proves the first attempt was never
- * accepted, and only two do: a SysTransient reject (code 2, from anything but
- * the management canister) and an HTTP 429. Any other failure, a network
- * error included, may have come after the replica accepted the call.
+ * Whether an update may be sent again: after a failure that says the first
+ * attempt was never accepted, and only two do: a SysTransient reject (code 2,
+ * from anything but the management canister) and an HTTP 429. Any other
+ * failure, a network error included, may have come after the replica accepted
+ * the call.
  *
- * The 429 proof holds for one attempt. The agent can re-send a request on its
+ * Unless the reject is certified, that is the word of the one node that
+ * answered, not a proof. So the call path sends the same signed request again
+ * (`call.ts`): the same request id, which the IC runs at most once. A new
+ * request would have a new id, and the IC would run both.
+ *
+ * What a 429 says holds for one attempt. The agent can re-send a request on its
  * own (`retryTimes`, three by default), and it reports only the status of the
  * last attempt, so a 429 that follows a fetch failure or a 5xx may hide an
  * earlier delivery. The client must therefore either build the agent that sends

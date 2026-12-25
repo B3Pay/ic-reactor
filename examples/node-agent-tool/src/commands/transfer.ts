@@ -17,7 +17,7 @@
 //    command within that second are then two transfers, not one and its
 //    `Duplicate`.
 // 3. It is sent once, as a direct call. No retry loop: the client re-sends by
-//    itself only after a failure that proves the first attempt never got in
+//    itself only after a refusal that says the first attempt never got in
 //    (HTTP 429, reject code 2), at most twice.
 // 4. Every failure is a ReactorError (src/failure.ts maps its kind to an exit
 //    code). `mayHaveExecuted: false` is final. `true` means nobody knows: the

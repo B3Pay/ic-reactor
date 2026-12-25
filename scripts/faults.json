@@ -481,6 +481,76 @@
     "replace": "          ? retryUpdate(error, resends)"
   },
   {
+    "id": "refused-write-signed-anew",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "runs once, and resolves with the reply of that run",
+    "why": "a write refused with HTTP 429 or reject code 2 is sent again as a new request, though the refusal is not certified: one that ran all the same runs again under each new request id",
+    "file": "src/call.ts",
+    "search": "    const earlier = SIGNED.get(call.arg)\n",
+    "replace": "    const earlier = undefined as HttpAgentRequest | undefined\n"
+  },
+  {
+    "id": "refused-write-not-executed",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "runs once, and may have executed when every send is refused",
+    "why": "a write whose every send was refused with no certificate rejects not_delivered with mayHaveExecuted: false, so an app sends it again, though it may have run",
+    "file": "src/call.ts",
+    "search": "          throw doubt && !(error as ReactorError).mayHaveExecuted\n",
+    "replace": "          throw false\n"
+  },
+  {
+    "id": "refused-write-timeout-not-executed",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "may have executed when the call ends before it is sent again",
+    "why": "a write refused with no certificate, whose timeoutMs passes before it is sent again, rejects cancelled with mayHaveExecuted: false, though it may have run",
+    "file": "src/call.ts",
+    "search": "        out = doubt = SIGNED.has(call.arg)\n",
+    "replace": "        doubt = SIGNED.has(call.arg)\n        out = false\n"
+  },
+  {
+    "id": "certified-reject-sent-again-unchanged",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "signs an update anew after a certified SysTransient reject",
+    "why": "a write the IC certified it rejected is sent again as the same request, which the IC has settled, so every re-send gets the same reject",
+    "file": "src/call.ts",
+    "search": "        if (!write || isCertifiedReject(asRecord(error).cause)) {\n",
+    "replace": "        if (!write) {\n"
+  },
+  {
+    "id": "certified-reject-leaves-doubt",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "rejects an update not_delivered when the IC certified that no send of it ran",
+    "why": "an earlier refusal with no certificate still leaves the outcome open after the IC certified that the same request was rejected, so a write that did not run rejects outcome_unknown",
+    "file": "src/call.ts",
+    "search": "          doubt = false\n",
+    "replace": ""
+  },
+  {
+    "id": "refused-write-records-unsent-expiry",
+    "package": "core",
+    "test": "tests/canister.test.ts",
+    "testName": "is the expiry its one request was signed with, for a write refused each time it was sent",
+    "why": "a re-send of the same signed request records the expiry of the request the agent built and never sent, so expiresAt says a send can still start minutes after the last one can",
+    "file": "src/call.ts",
+    "search": "{ sent: earlier ? {} : sent, signal: call.signal }",
+    "replace": "{ sent, signal: call.signal }"
+  },
+  {
+    "id": "on-call-refused-write-sent-again-uncounted",
+    "package": "core",
+    "test": "tests/on-call.test.ts",
+    "testName": "stays one call, whose end counts the requests: sends above 1",
+    "why": "a write sent again after a refusal is not counted in the sends of its end event",
+    "file": "src/call.ts",
+    "search": "    if (sent?.count !== undefined) sent.count += 1\n",
+    "replace": ""
+  },
+  {
     "id": "ir2t-anonymous-update-sent",
     "package": "core",
     "test": "tests/canister.test.ts",
@@ -584,8 +654,8 @@
       },
       {
         "file": "src/call.ts",
-        "search": "      submitted = await untilAborted(\n        agent.call(call.canisterId, options),",
-        "replace": "      submitted = await ((sent: Promise<SubmitResponse>, _signal: unknown) => sent)(\n        agent.call(call.canisterId, options),"
+        "search": "      submitted = await untilAborted(\n        agent.call(",
+        "replace": "      submitted = await ((sent: Promise<SubmitResponse>, _signal: unknown) => sent)(\n        agent.call("
       }
     ]
   },
@@ -987,10 +1057,19 @@
     "package": "core",
     "test": "tests/testing-test-client.test.ts",
     "testName": "loses the reply to the next update only, and the handler ran exactly once",
-    "why": "an update re-sent after any failure, a lost reply included: the first send ran the handler, and the re-send runs it a second time",
-    "file": "src/call.ts",
-    "search": "          ? !management && retryUpdate(error, resends)",
-    "replace": "          ? !management && resends < UPDATE_RESEND_DELAYS_MS.length"
+    "why": "an update re-sent as a new request after any failure, a lost reply included: the first send ran the handler, and the re-send runs it a second time",
+    "edits": [
+      {
+        "file": "src/call.ts",
+        "search": "          ? !management && retryUpdate(error, resends)",
+        "replace": "          ? !management && resends < UPDATE_RESEND_DELAYS_MS.length"
+      },
+      {
+        "file": "src/call.ts",
+        "search": "    const earlier = SIGNED.get(call.arg)\n",
+        "replace": "    const earlier = undefined as HttpAgentRequest | undefined\n"
+      }
+    ]
   },
   {
     "id": "ir4b-client-disposes-an-auth-it-never-built",
@@ -1056,7 +1135,7 @@
     "package": "core",
     "test": "tests/traps/update-not-resent.test.ts",
     "testName": "is never re-sent after its reply was lost",
-    "why": "a network failure read as proof the update never got in, and re-sent: the ledger ran the first attempt, so the transfer is booked twice",
+    "why": "a network failure read as proof the update never got in, and re-sent as a new request: the ledger ran the first attempt, so the transfer is booked twice",
     "edits": [
       {
         "file": "src/errors.ts",
@@ -1067,6 +1146,11 @@
         "file": "src/errors.ts",
         "search": "    isRetryable(error) &&\n    (error.rejectCode === SYS_TRANSIENT || error.httpStatus === 429)",
         "replace": "    isRetryable(error)"
+      },
+      {
+        "file": "src/call.ts",
+        "search": "    const earlier = SIGNED.get(call.arg)\n",
+        "replace": "    const earlier = undefined as HttpAgentRequest | undefined\n"
       }
     ]
   },
@@ -1105,7 +1189,7 @@
     "package": "core",
     "test": "tests/traps/update-not-resent.test.ts",
     "testName": "is never re-sent after HTTP",
-    "why": "an HTTP 408 or 5xx read as proof the update never got in, and re-sent, although a timeout or a gateway error may follow a delivery",
+    "why": "an HTTP 408 or 5xx read as proof the update never got in, and re-sent as a new request, although a timeout or a gateway error may follow a delivery",
     "edits": [
       {
         "file": "src/errors.ts",
@@ -1116,6 +1200,11 @@
         "file": "src/errors.ts",
         "search": "    isRetryable(error) &&\n    (error.rejectCode === SYS_TRANSIENT || error.httpStatus === 429)",
         "replace": "    isRetryable(error)"
+      },
+      {
+        "file": "src/call.ts",
+        "search": "    const earlier = SIGNED.get(call.arg)\n",
+        "replace": "    const earlier = undefined as HttpAgentRequest | undefined\n"
       }
     ]
   },
@@ -3312,8 +3401,8 @@
     "id": "960-resend-turned-away-not-kept",
     "package": "core",
     "test": "tests/resend.test.ts",
-    "testName": "keeps the unknown outcome after a lost reply when the re-send by mutate() is throttled",
-    "why": "a re-send of an offered write turned away with HTTP 429 rejects not_delivered with mayHaveExecuted: false, so resendOf offers nothing and the app reads a write that may have run as not executed",
+    "testName": "keeps the unknown outcome after a lost reply when the re-send by mutate() is turned away",
+    "why": "a re-send of an offered write turned away with HTTP 400 rejects not_delivered with mayHaveExecuted: false, so resendOf offers nothing and the app reads a write that may have run as not executed",
     "file": "src/call.ts",
     "search": "      again !== undefined &&\n      isReactorError(error) &&\n",
     "replace": "      false &&\n      isReactorError(error) &&\n"
@@ -3322,8 +3411,8 @@
     "id": "960-resend-send-turned-away-not-kept",
     "package": "core",
     "test": "tests/resend.test.ts",
-    "testName": "keeps the unknown outcome after a lost reply when the re-send by send() is throttled",
-    "why": "again.send() turned away with HTTP 429 rejects not_delivered with mayHaveExecuted: false, though the first attempt may have run",
+    "testName": "keeps the unknown outcome after a lost reply when the re-send by send() is turned away",
+    "why": "again.send() turned away with HTTP 400 rejects not_delivered with mayHaveExecuted: false, though the first attempt may have run",
     "file": "src/call.ts",
     "search": "      again !== undefined &&\n      isReactorError(error) &&\n",
     "replace": "      false &&\n      isReactorError(error) &&\n"
@@ -3342,7 +3431,7 @@
     "id": "960-resend-refusal-loses-expiry",
     "package": "core",
     "test": "tests/resend.test.ts",
-    "testName": "keeps the unknown outcome after a lost reply when the re-send by send() is throttled",
+    "testName": "keeps the unknown outcome after a lost reply when the re-send by send() is turned away",
     "why": "a re-send that did not run rejects outcome_unknown without the write's expiresAt, so a read-back cannot tell when no send of it can still start",
     "file": "src/call.ts",
     "search": "resendDidNotRun(failure, firstOf(again).expiresAt)",
@@ -3362,7 +3451,7 @@
     "id": "960-resend-answer-made-unknown",
     "package": "core",
     "test": "tests/resend.test.ts",
-    "testName": "leaves a first send that is throttled not delivered, and a re-send the ledger answers known",
+    "testName": "leaves a first send that is turned away not delivered, and a re-send the ledger answers known",
     "why": "a re-send the ledger answers with an Err is made outcome_unknown, though the canister's answer is the outcome",
     "file": "src/call.ts",
     "search": "      !error.mayHaveExecuted &&\n      error.kind !== \"canister_err\"\n",
@@ -3372,8 +3461,8 @@
     "id": "960-first-send-refusal-made-unknown",
     "package": "core",
     "test": "tests/resend.test.ts",
-    "testName": "leaves a first send that is throttled not delivered, and a re-send the ledger answers known",
-    "why": "a first send turned away with HTTP 429 is made outcome_unknown, though nothing ran: it would no longer read as safe to send again",
+    "testName": "leaves a first send that is turned away not delivered, and a re-send the ledger answers known",
+    "why": "a first send turned away with HTTP 400 is made outcome_unknown, though nothing ran: it would no longer read as safe to send again",
     "edits": [
       {
         "file": "src/call.ts",
@@ -3406,6 +3495,16 @@
     "file": "src/call.ts",
     "search": "      const first = firstOf(request)\n",
     "replace": "      const first = request\n"
+  },
+  {
+    "id": "resend-expiry-of-an-earlier-send-dropped",
+    "package": "core",
+    "test": "tests/resend.test.ts",
+    "testName": "carries the latest expiry of the write's sends when a re-send signed after the clock went back",
+    "why": "a re-send that may have run carries only its own expiry, which is earlier than the first send's when the clock was set back in between, so a read-back would be taken as final while the first send can still start",
+    "file": "src/call.ts",
+    "search": "      withExpiry(error, first.expiresAt)\n",
+    "replace": ""
   },
   {
     "id": "did-project-not-projected",
@@ -4808,8 +4907,8 @@
     "testName": "for a call request lost in transport",
     "why": "the ingress expiry of a call request is not read as the agent builds it, so a write whose call request was lost carries no expiresAt",
     "file": "src/call.ts",
-    "search": "    recordExpiry(write.sent, body.ingress_expiry)\n",
-    "replace": ""
+    "search": "    if (Expiry.isExpiry(body.ingress_expiry)) {\n",
+    "replace": "    if (false as boolean) {\n"
   },
   {
     "id": "878-expiry-accepted-call",
@@ -4818,7 +4917,7 @@
     "testName": "when the call was accepted but its polls never answered",
     "why": "a write's call requests are not watched, so a write whose polls never answered carries no expiresAt",
     "file": "src/call.ts",
-    "search": "    signing.set(call.arg, { sent, signal: call.signal })\n",
+    "search": "    signing.set(call.arg, { sent: earlier ? {} : sent, signal: call.signal })\n",
     "replace": ""
   },
   {
@@ -4838,8 +4937,8 @@
     "testName": "whose wait was cancelled before its answer",
     "why": "the ingress expiry is read only once the agent answers, so a write cancelled while its answer was awaited carries no expiresAt",
     "file": "src/call.ts",
-    "search": "    recordExpiry(write.sent, body.ingress_expiry)\n",
-    "replace": "    if (!write.signal) recordExpiry(write.sent, body.ingress_expiry)\n"
+    "search": "    if (Expiry.isExpiry(body.ingress_expiry)) {\n",
+    "replace": "    if (!write.signal && Expiry.isExpiry(body.ingress_expiry)) {\n"
   },
   {
     "id": "878-expiry-sent-after-cancel",
@@ -5098,8 +5197,8 @@
     "testName": "a read whose request gets no HTTP answer",
     "why": "a replicated call's request awaited without its signal (a certified read, or an update read with { update: \"idempotent\" }), so one whose request gets no HTTP answer keeps waiting after TanStack cancels it",
     "file": "src/call.ts",
-    "search": "        agent.call(call.canisterId, options),\n        call.signal\n      )",
-    "replace": "        agent.call(call.canisterId, options),\n        undefined\n      )"
+    "search": "          earlier && asSigned(earlier, sent)\n        ),\n        call.signal\n      )",
+    "replace": "          earlier && asSigned(earlier, sent)\n        ),\n        undefined\n      )"
   },
   {
     "id": "875-query-waits-for-http-answer",
@@ -5156,10 +5255,10 @@
     "package": "core",
     "test": "tests/canister.test.ts",
     "testName": "times out while it waits to be re-sent",
-    "why": "an attempt proven not delivered (a 429) still counted as out, so a write that times out before its re-send reports outcome_unknown instead of cancelled with nothing executed",
+    "why": "an attempt the IC certified it rejected (reject code 2) still counted as out, so a write that times out before its re-send reports outcome_unknown instead of cancelled with nothing executed",
     "file": "src/call.ts",
-    "search": "        out = false\n",
-    "replace": ""
+    "search": "        out = doubt = SIGNED.has(call.arg)\n",
+    "replace": "        doubt = SIGNED.has(call.arg)\n"
   },
   {
     "id": "875-timeout-resend-wait-unbounded",

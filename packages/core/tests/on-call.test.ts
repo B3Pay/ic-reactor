@@ -957,8 +957,7 @@ describe("a call the client sends again", () => {
     const { client, canister, sent, refuseNext } = setup()
     const { events } = listen(client)
 
-    // A 429 proves the request was not delivered: the client sends the
-    // call again by itself.
+    // After a 429 the client sends the same request again by itself.
     refuseNext(429)
     await expect(canister.address("x")).resolves.toBe(`x:${SEED_1}`)
 

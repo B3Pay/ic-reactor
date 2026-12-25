@@ -20,7 +20,7 @@ hooks.
   accounts, and send transfers with a fault armed (a canister reject, a lost
   reply, HTTP 429) to see what the client reports: whether the transfer may
   have executed, the re-read of the balance, and the single re-send after a
-  failure that proves the transfer never arrived.
+  refusal that says the transfer never arrived.
 
 The generated modules come from the ledger's `.did` files through the Vite
 plugin, which runs `meant gen`.

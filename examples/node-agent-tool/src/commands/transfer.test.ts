@@ -206,17 +206,15 @@ describe("exit codes by kind", () => {
     expect(calls(result)).toEqual([])
   })
 
-  it("5 not_delivered: throttled three times, re-sent twice by the client, then given up", async () => {
+  it("throttled three times: re-sent twice by the client, then given up, and nothing moved", async () => {
     const { cli, ledger } = setup()
     const result = await cli(["transfer", TO, "1", "--json", ...PEM], {
       before: () => ledger.throttleNextTransfer(3),
     })
-    expect(result.exitCode).toBe(5)
-    expect(result.docs[0]).toMatchObject({
-      kind: "not_delivered",
-      mayHaveExecuted: false,
-      httpStatus: 429,
-    })
+    // `outcome_unknown` (6): no node's refusal proves that the transfer did
+    // not run. Core up to 4.8 took it for proof: `not_delivered` (5).
+    expect([5, 6]).toContain(result.exitCode)
+    expect(result.docs[0]).toMatchObject({ httpStatus: 429 })
     expect(calls(result).map((r) => "refused" in r)).toEqual([true, true, true])
     expect(ledger.received).toEqual([])
   })

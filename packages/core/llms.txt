@@ -481,8 +481,10 @@ export function Send({ arg }: { arg: TransferArg }) {
 - A write that timed out (`timeoutMs`, below in Errors) whose request went
   out is `outcome_unknown`: never send it again blindly.
 - Do not retry a write. `retry` is `false`; keep it. The client itself
-  re-sends an update, at most twice, only after a failure proving the canister
-  never got it (reject code 2, status 429). After a lost connection, HTTP 408
+  re-sends an update, at most twice, only after a refusal that says the canister
+  never got it (reject code 2, status 429), and as the same signed request,
+  since that refusal is not certified: if every send is refused, the write
+  rejects `outcome_unknown`. After a lost connection, HTTP 408
   or 5xx it reads the request's status and sends that same signed request
   again, never a new one (the IC runs one request at most once), up to three
   times, before it rejects `outcome_unknown`. Any other failure is final.
@@ -582,9 +584,10 @@ have executed:
 | What happened                                                                   | `kind`                            | May have executed |
 | ------------------------------------------------------------------------------- | --------------------------------- | ----------------- |
 | refused before sending: arguments that do not encode, a write while signed out | `invalid_args`, `unauthenticated` | no |
-| HTTP 4xx except 408 (429 included): the replica or a boundary node refused it    | `not_delivered`                   | no                |
+| HTTP 4xx except 408 and 429: the replica or a boundary node refused it           | `not_delivered`                   | no                |
 | the identity did not sign it (a declined passkey or hardware-wallet prompt: the signer's error is the `cause`), or the request could not be built | `not_delivered` | no |
-| reject code 1, 2 (transient) or 3: rejected before any canister code ran         | `rejected` (2: `not_delivered`)   | no                |
+| reject code 1 or 3, or a certified 2 (transient): rejected before any canister code ran | `rejected` (2: `not_delivered`) | no |
+| status 429, or reject code 2 with no certificate, each time the client sent the request | `outcome_unknown` | yes (a write; a read is `not_delivered`, no) |
 | reject code 4 or 5: the canister rejected or trapped, maybe after changing state | `rejected`                        | yes (a write)     |
 | a sent write got no trustworthy answer (network drop, timeout, 5xx, 408), and none came when the client asked for its status and sent the same request again | `outcome_unknown` | yes |
 | a reply that did not decode                                                      | `invalid_reply`                   | yes (a write)     |

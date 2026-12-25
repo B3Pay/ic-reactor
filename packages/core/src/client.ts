@@ -398,9 +398,9 @@ export type CallEvent =
        */
       readonly data: unknown
       /**
-       * How many requests the call sent: 1, or more when a request failed in
-       * a way that proves it was not delivered and the client sent the call
-       * again. The call's own requests count, a query or a call request, and
+       * How many requests the call sent: 1, or more when a request was
+       * refused, or a read failed, in a way that lets the client send the
+       * call again. The call's own requests count, a query or a call request, and
        * not the reads of an update's status that follow one.
        */
       readonly sends: number
@@ -878,10 +878,9 @@ export interface Client {
    * it: while someone else is current their mutation function rejects
    * `cancelled` the same way. An update by a caller who is not signed in
    * rejects `unauthenticated` before anything is sent. `retry` is `false`: an
-   * update
-   * re-sends itself only when the failure proves the first attempt never got
-   * in (see {@link Canister}), and a TanStack retry asks for another attempt
-   * after failures that do not prove it, which would run the write twice.
+   * update re-sends itself, as the same signed request, only after a refusal
+   * that says it never got in (see {@link Canister}), and a TanStack retry
+   * asks for a new request after any failure, which would run the write twice.
    * Given a `retry` all the same, the mutation function does not send the
    * attempt after one that may have executed: it rejects `outcome_unknown`,
    * code `retried_write`, `mayHaveExecuted: true` (see the JSDoc of the
@@ -1123,7 +1122,7 @@ export interface Client {
    * `invalid_args`, `unauthenticated`, and a write held back because its
    * caller changed or because an earlier attempt of it may have executed:
    * its end says `sends: 0`. A call the client sends again by itself, after a
-   * failure that proves a request was not delivered, stays one call, and its
+   * failure that lets it, stays one call, and its
    * end counts the requests in `sends`. Every run of a query function is
    * a call of its own, also a retry or a refetch by TanStack Query. A query
    * built with `skipToken` never runs, so it has no events, and

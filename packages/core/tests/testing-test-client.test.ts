@@ -774,7 +774,12 @@ describe("a refusal aimed at one method or canister", () => {
       expect(outcomes[answered]).toMatchObject({ status: "fulfilled" })
       expect(outcomes[refused]).toMatchObject({
         status: "rejected",
-        reason: { kind: "not_delivered", httpStatus: 429 },
+        reason: {
+          // A write refused three times may have run for all the client knows.
+          kind:
+            refused === "icrc1_transfer" ? "outcome_unknown" : "not_delivered",
+          httpStatus: 429,
+        },
       })
       expect(refusedOf(test, refused)).toEqual([true, true, true])
       expect(refusedOf(test, answered)).toEqual([false])

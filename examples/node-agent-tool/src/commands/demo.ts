@@ -168,7 +168,7 @@ export async function demo(out: Output): Promise<number> {
           ? undefined
           : `expected a refused call and a call that ran, saw ${JSON.stringify(calls)}`
       },
-      why: "A 429 proves the call never got in, so the client sent it again by itself, once, after 300 ms: the replica saw the refused call and the one that ran. Status 429 and reject code 2 are the two failures after which the client re-sends a write; it never re-sends after one that proves nothing.",
+      why: "A 429 says the call never got in, so the client sent it again by itself, once, after 300 ms: the replica saw the refused call and the one that ran. Status 429 and reject code 2 are the two refusals after which the client re-sends a write.",
     },
     {
       title: "The canister rejects (reject code 4)",

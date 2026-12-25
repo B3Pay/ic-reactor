@@ -6,13 +6,14 @@
  *
  * Every test runs the real client against `createFakeReplica`, which signs
  * and verifies like a replica; nothing global is stubbed but the page a
- * browser test runs in.
+ * browser test runs in, and `setTimeout` by `timeOutInTheResendWait`.
  */
 import { serviceMethods, type Principal, type Schema } from "@meantjs/schema"
 import { decodeArgs, encodeArgs } from "@meantjs/schema/codec"
 import type { Identity } from "@icp-sdk/core/agent"
 import { vi } from "vitest"
 import { createClient, type AuthLike, type Client } from "../src/client.js"
+import { UPDATE_RESEND_DELAYS_MS } from "../src/errors.js"
 import type { ArgsOf, ReplyOf } from "../src/types.js"
 import {
   createFakeReplica,
@@ -30,6 +31,35 @@ export const LEDGER = "ryjl3-tyaaa-aaaaa-aaaba-cai"
 export const SHAPES = "rrkah-fqaaa-aaaaa-aaaaq-cai"
 export const ARCHIVE = "qoctq-giaaa-aaaaa-aaaea-cai"
 export const MANAGEMENT = "aaaaa-aa"
+
+/**
+ * From here on, a call's `timeoutMs` passes just after its wait before the
+ * first re-send begins, however long signing and verifying took on this
+ * machine. Returns how many of those waits have begun and ended. The test
+ * file's `vi.restoreAllMocks()` puts `setTimeout` back.
+ */
+export function timeOutInTheResendWait(timeoutMs: number) {
+  const later = globalThis.setTimeout
+  const timeouts: (() => void)[] = []
+  const waits = { begun: 0, ended: 0 }
+  const scheduled = (run: () => void, ms?: number) => {
+    if (ms === timeoutMs) {
+      timeouts.push(run)
+      return later(() => {}, 0)
+    }
+    if (ms !== UPDATE_RESEND_DELAYS_MS[0]) return later(run, ms)
+    waits.begun += 1
+    later(() => timeouts.splice(0).forEach((pass) => pass()), 0)
+    return later(() => {
+      waits.ended += 1
+      run()
+    }, ms)
+  }
+  vi.spyOn(globalThis, "setTimeout").mockImplementation(
+    scheduled as typeof setTimeout
+  )
+  return waits
+}
 
 /** What a fake method is told about its call. */
 export interface CallContext {
