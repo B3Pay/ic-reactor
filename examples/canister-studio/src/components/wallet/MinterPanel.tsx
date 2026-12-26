@@ -62,7 +62,7 @@ function DepositAddress(): ReactElement {
   )
 
   // Each ask is an update through consensus, so it goes into the history.
-  // `fetchQuery` shares the fetch the observer starts for the same key, and
+  // `query` shares the fetch the observer starts for the same key, and
   // the idempotent options (stale time Infinity) never refetch an answer by
   // themselves, so an error stays until the reader tries again.
   const ask = (): void => {
@@ -82,7 +82,7 @@ function DepositAddress(): ReactElement {
       )
     }
     void client.queryClient
-      .fetchQuery(
+      .query(
         client.queryOptions(minter, "get_btc_address", arg, {
           update: "idempotent",
         })

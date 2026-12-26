@@ -39,7 +39,7 @@ Node 22.18 or newer (`node src/cli.ts <command>`, no build step). It is
   bigints as decimal strings, failures as
   `{ ok: false, kind, mayHaveExecuted, message }`.
 - **The cache outside React:** `watch` polls a balance through
-  `client.queryClient.fetchQuery(client.queryOptions(...))`, prints only
+  `client.queryClient.query(client.queryOptions(...))`, prints only
   changes, and disposes the client on Ctrl-C.
 - **Every failure, narrated:** `pnpm demo` runs the same commands on
   `createTestClient()` from `@ic-reactor/core/testing`, with a mocked ledger:

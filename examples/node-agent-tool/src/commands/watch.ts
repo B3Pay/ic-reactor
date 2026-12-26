@@ -3,7 +3,7 @@
 // A long-running process can use the client's QueryClient the way a page
 // does, without React:
 //
-// - `client.queryClient.fetchQuery(client.queryOptions(...))` reads through
+// - `client.queryClient.query(client.queryOptions(...))` reads through
 //   the cache. Options are built by the client (keys too: never by hand), and
 //   with `staleTime: Infinity` an answer is served from the cache until it is
 //   invalidated.
@@ -11,7 +11,7 @@
 //   later tick is answered from the cache, with no request.
 // - Each tick invalidates the balance alone, with
 //   `invalidateQueries({ queryKey: client.queryKey(ledger, method, account) })`,
-//   so the next `fetchQuery` asks the ledger again. Only a change is printed.
+//   so the next `query` asks the ledger again. Only a change is printed.
 // - A failed read is printed and the watch goes on: a query changes nothing,
 //   so it never "may have executed", and the last balance stays in the cache.
 // - Ctrl-C (SIGINT) disposes the client, which cancels what is in flight and
@@ -51,15 +51,15 @@ export async function watch(
     while (!stopped.signal.aborted) {
       try {
         const [symbol, decimals, balance] = await Promise.all([
-          client.queryClient.fetchQuery({
+          client.queryClient.query({
             ...client.queryOptions(ledger, "icrc1_symbol"),
             staleTime: Infinity,
           }),
-          client.queryClient.fetchQuery({
+          client.queryClient.query({
             ...client.queryOptions(ledger, "icrc1_decimals"),
             staleTime: Infinity,
           }),
-          client.queryClient.fetchQuery({
+          client.queryClient.query({
             ...client.queryOptions(ledger, "icrc1_balance_of", account),
             staleTime: Infinity,
           }),

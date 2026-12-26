@@ -141,9 +141,9 @@ describe("a client pinned to a principal", () => {
     made.push(server)
     server.mock<Who>(WHO, CANISTER, { whoami: () => "prefetched" })
     const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-    await server.client.queryClient.prefetchQuery(
-      server.client.queryOptions(serverWho, "whoami")
-    )
+    await server.client.queryClient
+      .query(server.client.queryOptions(serverWho, "whoami"))
+      .catch(() => undefined)
     const { client, who } = signedIn()
 
     const view = pin(client, ANONYMOUS)
@@ -159,7 +159,7 @@ describe("a client pinned to a principal", () => {
     const options = view.queryOptions(who, "whoami")
 
     const failure: unknown = await client.queryClient
-      .fetchQuery({ ...options, retry: false })
+      .query({ ...options, retry: false })
       .catch((error: unknown) => error)
 
     expect(isReactorError(failure) && failure.kind).toBe("cancelled")
@@ -169,7 +169,7 @@ describe("a client pinned to a principal", () => {
     // Once nobody is current, the same read goes out, as nobody.
     await auth.signOut()
     await expect(
-      client.queryClient.fetchQuery({ ...options, retry: false })
+      client.queryClient.query({ ...options, retry: false })
     ).resolves.toBe(`read by ${ANONYMOUS}`)
     expect(sent("whoami")).toEqual([ANONYMOUS])
   })
@@ -191,7 +191,7 @@ describe("a client pinned to a principal", () => {
 
     // TanStack 5.90 and later resolve the reverted fetch with the data the
     // key holds; earlier ones reject it with their CancelledError.
-    await client.queryClient.fetchQuery(options).catch(() => undefined)
+    await client.queryClient.query(options).catch(() => undefined)
     stop()
 
     expect(sent("whoami")).toEqual([])
@@ -220,7 +220,7 @@ describe("a client pinned to a principal", () => {
   it("clears the cancellation from a key with no data once its principal is current again", async () => {
     const { client, who, auth, sent } = signedIn()
     const pinned = { ...pin(client, ANONYMOUS).queryOptions(who, "whoami") }
-    await client.queryClient.fetchQuery(pinned).catch(() => undefined)
+    await client.queryClient.query(pinned).catch(() => undefined)
     // Kept while the user is current: a hydrating suspense read that was
     // refused needs it, or it would fetch again at once and be refused again.
     expect(client.queryClient.getQueryState(pinned.queryKey)).toMatchObject({
@@ -240,7 +240,7 @@ describe("a client pinned to a principal", () => {
     // The sign-out removed the user's reads; this is data that reaches the
     // key after its caller left (a hydration, or the app's setQueryData).
     client.queryClient.setQueryData(own.queryKey, "earlier", { updatedAt: 1 })
-    await expect(client.queryClient.fetchQuery(own)).rejects.toMatchObject({
+    await expect(client.queryClient.query(own)).rejects.toMatchObject({
       kind: "cancelled",
       code: "caller_changed",
     })
@@ -271,7 +271,7 @@ describe("a client pinned to a principal", () => {
     await auth.signOut()
     const failed = { ...client.queryOptions(who, "whoami"), retry: false }
     const rejected: unknown = await client.queryClient
-      .fetchQuery(failed)
+      .query(failed)
       .catch((error: unknown) => error)
     expect(isReactorError(rejected) && rejected.kind).not.toBe("cancelled")
     // The client's own read, refused (D20) because its caller left.
@@ -279,7 +279,7 @@ describe("a client pinned to a principal", () => {
     const own = { ...client.queryOptions(who, "whoami"), retry: false }
     expect(own.queryKey).not.toEqual(failed.queryKey)
     await auth.signOut()
-    await expect(client.queryClient.fetchQuery(own)).rejects.toMatchObject({
+    await expect(client.queryClient.query(own)).rejects.toMatchObject({
       code: "caller_changed",
     })
 
@@ -310,13 +310,13 @@ describe("a client pinned to a principal", () => {
     // The view's read is refused at once, and TanStack cancels it (as a
     // refetch does) before the refusal settles; the key is then read again
     // as nobody, whose session has just ended.
-    const refused = client.queryClient.fetchQuery(pinned).catch(() => undefined)
+    const refused = client.queryClient.query(pinned).catch(() => undefined)
     void client.queryClient.cancelQueries({ queryKey: pinned.queryKey })
     auth.expire()
     expect(client.caller()).toBe(ANONYMOUS)
     const own = { ...client.queryOptions(who, "whoami"), retry: false }
     expect(own.queryKey).toEqual(pinned.queryKey)
-    const fresh = client.queryClient.fetchQuery(own)
+    const fresh = client.queryClient.query(own)
     await refused
 
     await expect(fresh).resolves.toBe(`read by ${ANONYMOUS}`)
@@ -354,7 +354,7 @@ describe("a client pinned to a principal", () => {
     await auth.signOut()
 
     const failure: unknown = await client.queryClient
-      .fetchQuery({ ...options, retry: false })
+      .query({ ...options, retry: false })
       .catch((error: unknown) => error)
 
     expect(isReactorError(failure) && failure.kind).toBe("unauthenticated")
@@ -577,7 +577,7 @@ describe("a client pinned to a principal", () => {
       expiresAt: expect.any(Number),
     })
     await expect(
-      client.queryClient.fetchQuery(first.queryOptions(who, "whoami"))
+      client.queryClient.query(first.queryOptions(who, "whoami"))
     ).resolves.toBe(`read by ${SEED_1}`)
     await expect(
       new MutationObserver(
@@ -607,7 +607,7 @@ describe("a client pinned to a principal", () => {
     expect(view.queryClient).toBe(client.queryClient)
     // The copy's own members are the client's: it still reads as the user.
     await expect(
-      client.queryClient.fetchQuery(copy.queryOptions(who, "whoami"))
+      client.queryClient.query(copy.queryOptions(who, "whoami"))
     ).resolves.toBe(`read by ${SEED_1}`)
     expect(sent("whoami")).toEqual([SEED_1])
   })

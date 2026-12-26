@@ -40,7 +40,7 @@ export function readNow(
   const options = readQueryOptions(client, can, method, call.vars, opts)
   const record = (result: CallResult) =>
     recordRead(iface, method, caller, call, result)
-  client.queryClient.fetchQuery({ ...options, staleTime: 0 }).then(
+  client.queryClient.query({ ...options, staleTime: 0 }).then(
     (reply) => record({ ok: true, reply }),
     (error: unknown) => record({ ok: false, error })
   )

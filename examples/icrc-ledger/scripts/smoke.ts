@@ -34,7 +34,7 @@ const [name, symbol, decimals, fee, supply, minter, metadata] =
 const tokens = (units: bigint) => `${formatUnits(units, decimals)} ${symbol}`
 
 // Through the cache, as the page reads it.
-const cmc = await client.queryClient.fetchQuery(
+const cmc = await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_balance_of", {
     owner: CYCLES_MINTING,
     subaccount: null,
@@ -57,12 +57,12 @@ console.log("CMC balance   ", cmc, `(${tokens(cmc)})`)
 // and its method, and client.func() calls it, through the cache as the page.
 const blocks = blocksLedgerOn(client)
 const genesis = { start: 0n, length: 3n }
-const page = await client.queryClient.fetchQuery(
+const page = await client.queryClient.query(
   client.queryOptions(blocks, "query_blocks", genesis)
 )
 const archived = await Promise.all(
   page.archived_blocks.map((range) =>
-    client.queryClient.fetchQuery(archivedRangeOptions(client, genesis, range))
+    client.queryClient.query(archivedRangeOptions(client, genesis, range))
   )
 )
 const rows = blockRows(page, archived)
@@ -95,12 +95,12 @@ const deposit = signer.queryOptions(
   { owner: CYCLES_MINTING, subaccount: null },
   { update: "idempotent" }
 )
-const btcAddress = await signer.queryClient.fetchQuery(deposit)
+const btcAddress = await signer.queryClient.query(deposit)
 // Kept for good (staleTime: Infinity): a second fetch is the cached answer.
 const updates = () =>
   signer.queryClient.getQueryState(deposit.queryKey)?.dataUpdateCount
 const fetchedOnce = updates()
-assert.equal(await signer.queryClient.fetchQuery(deposit), btcAddress)
+assert.equal(await signer.queryClient.query(deposit), btcAddress)
 assert.equal(updates(), fetchedOnce)
 assert.match(btcAddress, /^bc1q[02-9ac-hj-np-z]{38}$/)
 console.log("ckBTC address ", btcAddress, "(the CMC's deposit address)")

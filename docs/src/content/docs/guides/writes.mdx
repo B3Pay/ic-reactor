@@ -273,10 +273,10 @@ of your own makes unless it hands on the context it got (see
 [Adding your own callbacks](#adding-your-own-callbacks)).
 
 The client knows the attempts of one run by the function context TanStack
-Query passes each of them. That context came with TanStack Query 5.89, the
-oldest release `@ic-reactor/core` supports. An older one passes none: there a
-`mutate()` on `client.queryClient` fails with a `TypeError` before anything is
-sent.
+Query passes each of them. That context came with TanStack Query 5.89, before
+the oldest release `@ic-reactor/core` supports. An unsupported older one
+passes none: there a `mutate()` on `client.queryClient` fails with a
+`TypeError` before anything is sent.
 
 A mutation restored from a persister after a failed attempt comes with that
 failure as the persister stored it, and the client goes by that copy. It

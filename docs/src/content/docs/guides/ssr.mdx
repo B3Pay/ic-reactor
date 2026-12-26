@@ -142,6 +142,8 @@ import { actor, type Actor } from "@/canisters/icrc1"
 import { LedgerCard } from "@/components/LedgerCard"
 import { requestClient } from "@/server/request-client"
 
+const noop = () => undefined
+
 const LEDGERS = [
   { label: "ICP", id: "ryjl3-tyaaa-aaaaa-aaaba-cai" },
   { label: "ckBTC", id: "mxzaz-hqaaa-aaaar-qaada-cai" },
@@ -156,12 +158,12 @@ export default async function Home() {
     LEDGERS.flatMap(({ id }) => {
       const ledger = client.canister<Actor>(actor, { id })
       return [
-        client.queryClient.prefetchQuery(
-          client.queryOptions(ledger, "icrc1_symbol")
-        ),
-        client.queryClient.prefetchQuery(
-          client.queryOptions(ledger, "icrc1_fee")
-        ),
+        client.queryClient
+          .query(client.queryOptions(ledger, "icrc1_symbol"))
+          .catch(noop),
+        client.queryClient
+          .query(client.queryOptions(ledger, "icrc1_fee"))
+          .catch(noop),
       ]
     })
   )
@@ -189,8 +191,8 @@ export default async function Home() {
 }
 ```
 
-- `prefetchQuery` never throws. A failed read stays in the cache with its
-  error, and you read it back with `getQueryState`.
+- `query(...).catch(noop)` never throws. A failed read stays in the cache with
+  its error, and you read it back with `getQueryState`.
 - `dehydrate(client.queryClient)` is plain JSON as it is. The client's
   `QueryClient` rewrites `bigint`, `Uint8Array`, `NaN`, `Infinity`,
   `-Infinity`, `-0` and `undefined` into tagged JSON when it dehydrates, and
@@ -299,7 +301,7 @@ async function CertifiedBalance({ owner }: { owner: Principal }) {
     id: "ryjl3-tyaaa-aaaaa-aaaba-cai",
     certified: true,
   })
-  const balance = await client.queryClient.fetchQuery(
+  const balance = await client.queryClient.query(
     client.queryOptions(ledger, "icrc1_balance_of", { owner, subaccount: null })
   )
   return <p>Certified balance: {balance.toString()}</p>

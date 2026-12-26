@@ -279,7 +279,7 @@ Amounts are `bigint` in base units. `formatUnits` turns one into text, and
 `parseUnits` goes the other way. See [Values and units](/v4/guides/values/).
 
 A direct call never touches a cache. To read through the client's cache outside
-React, use `client.queryClient.fetchQuery(client.queryOptions(...))`; see
+React, use `client.queryClient.query(client.queryOptions(...))`; see
 [Reads](/v4/guides/reads/).
 
 ## 5. A first read, in React

@@ -86,7 +86,7 @@ describe("queryOptions", () => {
     const client = clientAs(replica, alice)
     const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     const options = client.queryOptions(canister, "who", undefined)
-    await expect(client.queryClient.fetchQuery(options)).resolves.toBe(ALICE)
+    await expect(client.queryClient.query(options)).resolves.toBe(ALICE)
     expect(client.queryClient.getQueryData(options.queryKey)).toBe(ALICE)
     expect(requestsFor(replica, "who")).toMatchObject([
       { endpoint: "query", caller: ALICE },
@@ -148,7 +148,7 @@ describe("queryOptions", () => {
     // it must not be sent as B, whose answer would land under A's key.
     const sent = requestsFor(replica, "who").length
     await client.queryClient
-      .fetchQuery({ ...optionsOfA, staleTime: 0 })
+      .query({ ...optionsOfA, staleTime: 0 })
       .catch((error: unknown) => error)
     expect(requestsFor(replica, "who")).toHaveLength(sent)
     expect(client.queryClient.getQueryData(keyOfA)).toBeUndefined()
@@ -183,7 +183,7 @@ describe("queryOptions", () => {
     const options = client.queryOptions(canister, "who", undefined)
     auth.switchTo(2)
     await expect(
-      client.queryClient.fetchQuery({ ...options, retry: false })
+      client.queryClient.query({ ...options, retry: false })
     ).rejects.toMatchObject({
       kind: "cancelled",
       code: "caller_changed",
@@ -198,7 +198,7 @@ describe("queryOptions", () => {
     const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     replica.refuseNext(503)
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(canister, "one", 1n),
         retry: false,
       })
@@ -244,7 +244,7 @@ describe("queryOptions", () => {
       "$invalid",
     ])
     await expect(
-      client.queryClient.fetchQuery({ ...options!, retry: false })
+      client.queryClient.query({ ...options!, retry: false })
     ).rejects.toMatchObject({
       kind: "invalid_args",
       issues: [{ code: "invalid_type", path: "$args[0].owner" }],
@@ -260,7 +260,7 @@ describe("queryOptions", () => {
       name: "backend",
     })
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(byName, "one", 1n),
         retry: false,
       })
@@ -320,9 +320,7 @@ describe("queryOptions", () => {
     ] as const
     for (const [options, expected] of reads) {
       expect(typeof options.queryFn).toBe("function")
-      await expect(client.queryClient.fetchQuery(options)).resolves.toBe(
-        expected
-      )
+      await expect(client.queryClient.query(options)).resolves.toBe(expected)
     }
     for (const method of [
       "empty_record",
@@ -372,7 +370,7 @@ describe("queryOptions", () => {
     // reserved takes every value, a symbol included: it is encoded and read.
     const options = client.queryOptions(canister, "anything", foreign)
     expect(typeof options.queryFn).toBe("function")
-    await expect(client.queryClient.fetchQuery(options)).resolves.toBe(6n)
+    await expect(client.queryClient.query(options)).resolves.toBe(6n)
     expect(() => client.queryKey(canister, "anything", foreign)).not.toThrow()
   })
 
@@ -536,7 +534,7 @@ describe("an update read as a query, with { update: 'idempotent' }", () => {
     const client = clientAs(replica, "anonymous")
     const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(canister, "address", "x", {
           update: "idempotent",
         }),
@@ -689,7 +687,7 @@ describe("mutationOptions", () => {
     })
     // The anonymous client's own QueryClient holds a read of the ledger too.
     const otherRead = signedOut.queryOptions(anonymousLedger, "icrc1_fee")
-    await signedOut.queryClient.fetchQuery(otherRead)
+    await signedOut.queryClient.query(otherRead)
     await expect(
       new MutationObserver(
         signedOut.queryClient,
@@ -724,7 +722,7 @@ describe("mutationOptions", () => {
     // A read the write would invalidate, made before anyone signed in: the
     // sign-out below keeps the anonymous reads.
     const read = client.queryOptions(canister, "one", 1n)
-    await client.queryClient.fetchQuery(read)
+    await client.queryClient.query(read)
     await client.signIn()
 
     slow = true
@@ -750,7 +748,7 @@ describe("mutationOptions", () => {
   it("invalidates only what invalidates lists, and nothing for []", async () => {
     const { replica, writer, ledger, unsubscribe } = await wallet()
     const fee = writer.queryOptions(ledger, "icrc1_fee")
-    await writer.queryClient.fetchQuery(fee)
+    await writer.queryClient.query(fee)
     const only = new MutationObserver(
       writer.queryClient,
       writer.mutationOptions(ledger, "icrc1_transfer", {
@@ -784,13 +782,13 @@ describe("mutationOptions", () => {
     // Reads by nobody signed in, which a sign-in keeps, and by A.
     const anonymous = client.queryOptions(canister, "who", undefined)
     const certifiedAnonymous = client.queryOptions(certified, "one", 1n)
-    await client.queryClient.fetchQuery(anonymous)
-    await client.queryClient.fetchQuery(certifiedAnonymous)
+    await client.queryClient.query(anonymous)
+    await client.queryClient.query(certifiedAnonymous)
     await client.signIn()
     const asA = client.queryOptions(canister, "who", undefined)
     const certifiedAsA = client.queryOptions(certified, "one", 1n)
-    await client.queryClient.fetchQuery(asA)
-    await client.queryClient.fetchQuery(certifiedAsA)
+    await client.queryClient.query(asA)
+    await client.queryClient.query(certifiedAsA)
     // And one of B's, as a persister restores it into the cache.
     const b = createTestAuth({ seed: 2 }).getPrincipal()!.toText()
     const asB = [...asA.queryKey.slice(0, 2), b, ...asA.queryKey.slice(3)]
@@ -902,7 +900,7 @@ describe("mutationOptions", () => {
     const { replica, client, backend, redeploy } = redeployable(held.promise)
     const before = client.queryOptions(backend, "one", 1n)
     expect(before.queryKey[3]).toBe(SHAPES)
-    await client.queryClient.fetchQuery(before)
+    await client.queryClient.query(before)
 
     const write = new MutationObserver(
       client.queryClient,
@@ -914,7 +912,7 @@ describe("mutationOptions", () => {
     redeploy()
     const after = client.queryOptions(backend, "one", 1n)
     expect(after.queryKey[3]).toBe(REDEPLOYED)
-    await client.queryClient.fetchQuery(after)
+    await client.queryClient.query(after)
     held.resolve()
     await expect(write).resolves.toBe(2n)
 
@@ -960,7 +958,7 @@ describe("mutationOptions", () => {
     const writer = client.canister<shapes.Actor>(shapes.actor, { id: BY_ID })
     const before = client.queryOptions(backend, "one", 1n)
     expect(before.queryKey[3]).toBe(SHAPES)
-    await client.queryClient.fetchQuery(before)
+    await client.queryClient.query(before)
 
     // The write goes to a canister reached by its id, and names the reads it
     // changes through the { name }, the only target that a redeploy moves.
@@ -972,7 +970,7 @@ describe("mutationOptions", () => {
     redeploy()
     const after = client.queryOptions(backend, "one", 1n)
     expect(after.queryKey[3]).toBe(REDEPLOYED)
-    await client.queryClient.fetchQuery(after)
+    await client.queryClient.query(after)
     held.resolve()
     await expect(write).resolves.toBe(2n)
 
@@ -990,7 +988,7 @@ describe("mutationOptions", () => {
   it("sends a { name } write that waited offline to the canister resolved when it started, whose reads it invalidates", async () => {
     const { replica, client, backend, redeploy } = redeployable()
     const read = client.queryOptions(backend, "one", 1n)
-    await client.queryClient.fetchQuery(read)
+    await client.queryClient.query(read)
 
     // Offline, the write is paused after onMutate ran and before mutationFn
     // does; the name moves to another canister in between.
@@ -1018,7 +1016,7 @@ describe("mutationOptions", () => {
   it("sends such a write to the canister resolved when it started, when a later render handed the waiting run new options", async () => {
     const { replica, client, backend, redeploy } = redeployable()
     const read = client.queryOptions(backend, "one", 1n)
-    await client.queryClient.fetchQuery(read)
+    await client.queryClient.query(read)
 
     onlineManager.setOnline(false)
     const observer = new MutationObserver(
@@ -1052,7 +1050,7 @@ describe("mutationOptions", () => {
   it("resolves the canister again when the write is sent, and refreshes that canister's reads, when the later render built the waiting run's options from another canister object of the same canister", async () => {
     const { replica, client, backend, redeploy } = redeployable()
     const read = client.queryOptions(backend, "one", 1n)
-    await client.queryClient.fetchQuery(read)
+    await client.queryClient.query(read)
 
     onlineManager.setOnline(false)
     const first = client.mutationOptions(backend, "bump")
@@ -1078,7 +1076,7 @@ describe("mutationOptions", () => {
     redeploy()
     onlineManager.setOnline(true)
     const moved = client.queryOptions(backend, "one", 1n)
-    await client.queryClient.fetchQuery(moved)
+    await client.queryClient.query(moved)
     void client.queryClient.resumePausedMutations()
     await expect(write).resolves.toBe(2n)
 
@@ -1346,8 +1344,8 @@ describe("mutationOptions", () => {
     const account = { owner: ALICE, subaccount: null }
     const read = client.queryOptions(ledger, "icrc1_balance_of", account)
     const otherRead = client.queryOptions(other, "icrc1_balance_of", account)
-    await client.queryClient.fetchQuery(read)
-    await client.queryClient.fetchQuery(otherRead)
+    await client.queryClient.query(read)
+    await client.queryClient.query(otherRead)
     const options = client.mutationOptions(ledger, "icrc1_transfer")
     const otherOptions = client.mutationOptions(other, "icrc1_transfer")
     const observer = new MutationObserver(client.queryClient, {
@@ -1392,8 +1390,8 @@ describe("mutationOptions", () => {
     const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     const who = client.queryOptions(canister, "who", undefined)
     const one = client.queryOptions(canister, "one", 1n)
-    await client.queryClient.fetchQuery(who)
-    await client.queryClient.fetchQuery(one)
+    await client.queryClient.query(who)
+    await client.queryClient.query(one)
     const invalidated = () =>
       [who, one].map(
         ({ queryKey }) =>
@@ -1445,8 +1443,8 @@ describe("mutationOptions", () => {
     const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     const who = client.queryOptions(canister, "who", undefined)
     const one = client.queryOptions(canister, "one", 1n)
-    await client.queryClient.fetchQuery(who)
-    await client.queryClient.fetchQuery(one)
+    await client.queryClient.query(who)
+    await client.queryClient.query(one)
     const invalidated = () =>
       [who, one].map(
         ({ queryKey }) =>
@@ -1786,7 +1784,7 @@ describe("timeoutMs", () => {
     })
     await expect(
       within(
-        client.queryClient.fetchQuery(
+        client.queryClient.query(
           client.queryOptions(ledger, "icrc1_balance_of", {
             owner: ALICE,
             subaccount: null,

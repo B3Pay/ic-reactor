@@ -689,7 +689,7 @@ export interface Client {
 
   /**
    * TanStack Query options for a read: `useQuery(client.queryOptions(ledger,
-   * "icrc1_balance_of", account))`, `queryClient.fetchQuery(...)`, a
+   * "icrc1_balance_of", account))`, `queryClient.query(...)`, a
    * `QueryObserver`.
    *
    * The variables after `method` follow one rule (DECISIONS Q3): nothing for

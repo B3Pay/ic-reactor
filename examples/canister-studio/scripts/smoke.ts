@@ -103,7 +103,7 @@ const live = schemaFromContract(
 )
 assert.ok(live.ok && live.actor !== undefined)
 const ledger = client.canister<DynActor>(live.actor, { id: ICP_LEDGER })
-const symbol = await client.queryClient.fetchQuery(
+const symbol = await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_symbol", undefined)
 )
 assert.equal(symbol, "ICP")
