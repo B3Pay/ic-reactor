@@ -36,7 +36,7 @@ describe("calls on the local replica", () => {
       "greet",
     ])
     expect(options.queryKey).toEqual(client.queryKey(hello, "greet", "Query"))
-    await expect(client.queryClient.fetchQuery(options)).resolves.toBe(
+    await expect(client.queryClient.query(options)).resolves.toBe(
       "Hello, Query!"
     )
 
@@ -50,7 +50,7 @@ describe("calls on the local replica", () => {
     const hello = client.canister<Actor>(actor, target)
 
     const countOptions = client.queryOptions(hello, "count")
-    const before = await client.queryClient.fetchQuery(countOptions)
+    const before = await client.queryClient.query(countOptions)
     expect(typeof before).toBe("bigint")
     expect(
       client.queryClient.getQueryState(countOptions.queryKey)
@@ -89,9 +89,7 @@ describe("calls on the local replica", () => {
     expect(key.at(-1)).toBe("certified")
     expect(key).not.toEqual(client.queryKey(plain, "greet", "Certified"))
     await expect(
-      client.queryClient.fetchQuery(
-        client.queryOptions(certified, "is_replicated")
-      )
+      client.queryClient.query(client.queryOptions(certified, "is_replicated"))
     ).resolves.toBe(true)
   })
 

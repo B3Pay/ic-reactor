@@ -5,13 +5,13 @@
 //
 // Rules:
 // - Reads go through the request client's cache, with
-//   `client.queryClient.fetchQuery(client.queryOptions(...))`.
-//   `icrc1_decimals` and `icrc1_symbol` do not change mid-render, so they come
-//   from `ensureQueryData`: a Server Component of the same request that found
-//   them already read would not ask again. A certified canister is another
-//   object with keys of its own (they end in "certified"), so the certified
-//   section reads its own: an uncertified answer is never served where a
-//   certified one was asked for.
+//   `client.queryClient.query(client.queryOptions(...))`.
+//   `icrc1_decimals` and `icrc1_symbol` do not change mid-render, so they are
+//   read with `{ staleTime: "static" }`: a Server Component of the same
+//   request that found them already read would not ask again. A certified
+//   canister is another object with keys of its own (they end in "certified"),
+//   so the certified section reads its own: an uncertified answer is never
+//   served where a certified one was asked for.
 // - Each ledger fails alone: its row carries the `ReactorError` kind, and the
 //   other rows still render.
 import type { Principal } from "@meantjs/schema"
@@ -55,19 +55,21 @@ export async function readBalances(
       const ledger = client.canister<Actor>(actor, { id: ref.id, certified })
       try {
         const [balance, decimals, symbol] = await Promise.all([
-          client.queryClient.fetchQuery(
+          client.queryClient.query(
             client.queryOptions(ledger, "icrc1_balance_of", {
               owner,
               subaccount: null,
             })
           ),
           // Taken from this request's cache when it holds them already.
-          client.queryClient.ensureQueryData(
-            client.queryOptions(ledger, "icrc1_decimals")
-          ),
-          client.queryClient.ensureQueryData(
-            client.queryOptions(ledger, "icrc1_symbol")
-          ),
+          client.queryClient.query({
+            ...client.queryOptions(ledger, "icrc1_decimals"),
+            staleTime: "static",
+          }),
+          client.queryClient.query({
+            ...client.queryOptions(ledger, "icrc1_symbol"),
+            staleTime: "static",
+          }),
         ])
         return { ledger: ref, ok: true, balance, decimals, symbol }
       } catch (error) {

@@ -4,8 +4,8 @@ import type { DynActor } from "../lib/reactor.ts"
 
 /**
  * The query options of a read, exactly as MethodRunner (`useQuery`) and the
- * SSR loader of a shared link (`queryClient.ensureQueryData`) both build
- * them, so a server-rendered result hydrates under the same key.
+ * SSR loader of a shared link (`queryClient.query`) both build them, so a
+ * server-rendered result hydrates under the same key.
  *
  * `idempotent: true` reads an update method through
  * `{ update: "idempotent" }`: only for methods the registry names as

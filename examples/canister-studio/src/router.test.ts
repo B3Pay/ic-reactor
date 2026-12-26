@@ -195,10 +195,14 @@ describe("getRouter", () => {
           queries: [...(dehydrated.query.initial ?? []), ...streamed],
         })
         const own = ledgerReads(browser.client, LEDGER)
-        expect(await bq.ensureQueryData(own.symbol)).toBe("ckBTC")
-        expect(await bq.ensureQueryData(own.decimals)).toBe(8)
-        expect(await bq.ensureQueryData(own.fee)).toBe(10n)
-        expect(await bq.ensureQueryData(own.totalSupply)).toBe(21_000_000n)
+        expect(await bq.query({ ...own.symbol, staleTime: "static" })).toBe(
+          "ckBTC"
+        )
+        expect(await bq.query({ ...own.decimals, staleTime: "static" })).toBe(8)
+        expect(await bq.query({ ...own.fee, staleTime: "static" })).toBe(10n)
+        expect(
+          await bq.query({ ...own.totalSupply, staleTime: "static" })
+        ).toBe(21_000_000n)
         expect(requestsOf(browser, "icrc1_symbol")).toBe(0)
         expect(requestsOf(browser, "icrc1_decimals")).toBe(0)
         expect(requestsOf(browser, "icrc1_fee")).toBe(0)

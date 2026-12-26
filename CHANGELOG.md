@@ -18,7 +18,40 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
-Nothing yet.
+### @ic-reactor/core
+
+#### Changed
+
+- Peer `@tanstack/query-core` at `^5.102.0`, where it was `^5.89.0`. TanStack
+  Query 5.102 adds `queryClient.query()`, `infiniteQuery()` and
+  `staleTime: "static"`, and deprecates `fetchQuery`, `prefetchQuery`,
+  `ensureQueryData` and their infinite variants, which it removes in its next
+  major. The consumer guide, the doc comments, the docs pages, the examples
+  and the tests now use `query()`: a prefetch catches its error
+  (`query(...).catch(noop)`) so it still never throws, and an ensured read
+  passes `staleTime: "static"` so cached data is returned even when stale.
+  Core's own code does not change. Migration: an app whose lockfile holds
+  `@tanstack/query-core` older than 5.102.0 updates it
+  (`npm install @tanstack/query-core@^5.102.0`). A floor rises only in a
+  minor, so this ships in one. (#1104)
+
+### @ic-reactor/react
+
+#### Changed
+
+- Peer `@tanstack/react-query` at `^5.102.0`, where it was `^5.90.2`: the
+  tests and guide now use `queryClient.query()`, which 5.102 adds, and the
+  `@tanstack/query-core` it depends on must carry it. Migration: an app on
+  `@tanstack/react-query` older than 5.102.0 updates it
+  (`npm install @tanstack/react-query@^5.102.0`). (#1104)
+
+### Docs
+
+- The Reads, SSR, Writes, getting-started, agent-tools, example and migration
+  pages, and the Next.js SSR and Canister Studio examples, use
+  `queryClient.query()` in place of the deprecated TanStack Query methods, and
+  the support table names `@tanstack/query-core` 5.102.0 and
+  `@tanstack/react-query` 5.102.0. (#1104)
 
 ## core, react, vite-plugin, mcp 4.8.1
 

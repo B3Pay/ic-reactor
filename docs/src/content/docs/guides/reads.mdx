@@ -4,7 +4,7 @@ description: "client.queryOptions with TanStack Query: keys that carry the calle
 ---
 
 A read is a TanStack Query query. `client.queryOptions` builds its options, and
-you hand them to `useQuery`, `useSuspenseQuery`, `fetchQuery` or any other
+you hand them to `useQuery`, `useSuspenseQuery`, `queryClient.query` or any other
 TanStack API. The client does the parts that are easy to get wrong: the key
 carries the caller, the query function calls as that caller, and `retry` only
 re-sends what can be re-sent.
@@ -412,7 +412,7 @@ canister touches no cache:
 ```ts
 import { client, ledger } from "./ledger"
 
-const fee = await client.queryClient.fetchQuery(
+const fee = await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_fee")
 )
 await client.queryClient.invalidateQueries({
@@ -554,7 +554,7 @@ read, and the recipe is short. Four rules keep it correct.
   hydrates in a browser that holds a session, the key names the anonymous
   caller the server rendered for, and a direct call goes out as the signed-in
   user (see [SSR and hydration](/v4/guides/ssr/)). Fetch each ledger page with
-  `client.queryClient.fetchQuery` and `client.queryOptions(...)`: that read is
+  `client.queryClient.query` and `client.queryOptions(...)`: that read is
   refused (`cancelled`, code `caller_changed`) unless the key's caller is the
   one calls go out as. Give it `staleTime: 0`, so that it is asked, and
   checked, every time.
@@ -620,7 +620,7 @@ export function RecentBlocks() {
         const start = pageParam > PAGE ? pageParam - PAGE : 0n
         const args = { start, length: pageParam - start }
         // Refused (caller_changed) unless the key's caller is the live one.
-        const reply = await client.queryClient.fetchQuery({
+        const reply = await client.queryClient.query({
           ...client.queryOptions(ledger, "query_blocks", args),
           staleTime: 0,
         })

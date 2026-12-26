@@ -174,11 +174,11 @@ export function createLedgerTools(client: Client, ledgerId: string): McpServer {
   // read again each time.
   const token = async () => {
     const [symbol, decimals, fee] = await Promise.all([
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(ledger, "icrc1_symbol"),
         staleTime: Infinity,
       }),
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(ledger, "icrc1_decimals"),
         staleTime: Infinity,
       }),

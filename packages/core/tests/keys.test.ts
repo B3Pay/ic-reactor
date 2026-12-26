@@ -191,7 +191,7 @@ describe("a read's key", () => {
     )
     // What a cache read and write are handed: the key must be whole, as
     // getQueryData and setQueryData match it exactly.
-    await client.queryClient.fetchQuery(fee)
+    await client.queryClient.query(fee)
     expect(
       client.queryClient.getQueryData(client.queryKey(ledger, "icrc1_fee"))
     ).toBe(FEE)
@@ -276,8 +276,8 @@ describe("a read's data", () => {
     const canister = server.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
     const small = server.queryOptions(canister, "small", 7)
     const one = server.queryOptions(canister, "one", 7n)
-    await server.queryClient.fetchQuery(small)
-    await server.queryClient.fetchQuery(one)
+    await server.queryClient.query(small)
+    await server.queryClient.query(one)
     const wire = JSON.stringify(dehydrate(server.queryClient))
 
     const browser = clientAs(replica, "anonymous")

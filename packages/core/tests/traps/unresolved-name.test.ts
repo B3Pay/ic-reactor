@@ -112,7 +112,7 @@ describe("a canister named { name } where the cookie is not trusted", () => {
 
     expect(options.queryKey).toContain("$unresolved:ledger")
     await expect(
-      client.queryClient.fetchQuery({ ...options, retry: false })
+      client.queryClient.query({ ...options, retry: false })
     ).rejects.toMatchObject(unresolved)
     expect(sent()).toEqual([])
   })

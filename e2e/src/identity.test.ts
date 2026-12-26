@@ -25,7 +25,7 @@ describe("an identity switch on the local replica", () => {
       await expect(hello.whoami()).resolves.toBe(aliceText)
       const aliceOptions = client.queryOptions(hello, "whoami")
       expect(aliceOptions.queryKey[2]).toBe(aliceText)
-      await expect(client.queryClient.fetchQuery(aliceOptions)).resolves.toBe(
+      await expect(client.queryClient.query(aliceOptions)).resolves.toBe(
         aliceText
       )
 
@@ -44,9 +44,7 @@ describe("an identity switch on the local replica", () => {
       expect(
         client.queryClient.getQueryData(bobOptions.queryKey)
       ).toBeUndefined()
-      await expect(client.queryClient.fetchQuery(bobOptions)).resolves.toBe(
-        bobText
-      )
+      await expect(client.queryClient.query(bobOptions)).resolves.toBe(bobText)
 
       // And back: Bob's answer goes the same way.
       switchTo(alice)

@@ -207,7 +207,7 @@ describe("reads", () => {
       "icrc1_balance_of",
       toHex(call?.bytes ?? new Uint8Array()),
     ])
-    expect(await client.queryClient.fetchQuery(options)).toBe(42n)
+    expect(await client.queryClient.query(options)).toBe(42n)
 
     const twin = readQueryOptions(
       client,
@@ -216,7 +216,7 @@ describe("reads", () => {
       call?.vars
     )
     expect(twin.queryKey.at(-1)).toBe("certified")
-    expect(await client.queryClient.fetchQuery(twin)).toBe(42n)
+    expect(await client.queryClient.query(twin)).toBe(42n)
 
     test.auth.switchTo(2)
     const other = readQueryOptions(client, can, balanceOf, call?.vars)
@@ -239,7 +239,7 @@ describe("reads", () => {
       staleTime: Infinity,
       refetchOnWindowFocus: false,
     })
-    expect(await client.queryClient.fetchQuery(options)).toBe(`bc1q-${SEED_1}`)
+    expect(await client.queryClient.query(options)).toBe(`bc1q-${SEED_1}`)
   })
 
   it("refuses a composite query on the certified twin", () => {

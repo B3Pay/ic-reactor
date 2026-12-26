@@ -563,7 +563,7 @@ describe("attributes: sender_info for the canister that checks it", () => {
       "getProfile",
       principal(identity.getPrincipal().toText())
     )
-    await client.queryClient.fetchQuery(read)
+    await client.queryClient.query(read)
     expect(client.queryClient.getQueryState(read.queryKey)?.isInvalidated).toBe(
       false
     )
