@@ -55,26 +55,26 @@ const NO_WATCHER = (
 ) as ServerOptions["watch"]
 
 /**
- * Remove a test's temporary directory. On Windows a file in it can still be
- * open for a moment after the process or watcher that held it ended, and the
- * removal fails with EBUSY or EPERM, which Node tries again on (#905).
+ * Remove a test's temporary directory, trying again for up to six seconds. On
+ * Windows a file in it can still be open for a moment after the process or
+ * watcher that held it ended, and the removal fails with EBUSY or EPERM
+ * (#905).
  *
- * A file Vite writes to `node_modules/.vite` during the removal fails it with
- * ENOTEMPTY, and Node's tries, a second in all, never look for new files. So
- * a removal that failed starts over, which takes the new file as well.
+ * Node's own tries are not enough. It throws at once when the directory
+ * itself is held (EBUSY), and when Vite writes a file to `node_modules/.vite`
+ * during the removal (ENOTEMPTY), it never looks for that file. So each try
+ * here is a whole removal, a tenth of a second after the last.
  */
 export function removeDirectory(directory: string): void {
-  for (let tries = 1; ; tries += 1) {
+  const deadline = Date.now() + 6_000
+  const pause = new Int32Array(new SharedArrayBuffer(4))
+  for (;;) {
     try {
-      fs.rmSync(directory, {
-        recursive: true,
-        force: true,
-        maxRetries: 4,
-        retryDelay: 100,
-      })
+      fs.rmSync(directory, { recursive: true, force: true })
       return
     } catch (error) {
-      if (tries === 6) throw error
+      if (Date.now() > deadline) throw error
+      Atomics.wait(pause, 0, 0, 100)
     }
   }
 }
