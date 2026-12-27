@@ -175,6 +175,8 @@ import { actor, type Actor } from "@/generated/icrc1"
 /** The ICP ledger on mainnet. */
 export const LEDGER_ID = "ryjl3-tyaaa-aaaaa-aaaba-cai"
 
+const noop = () => undefined
+
 /**
  * The reads of an account page. The server and the browser both build them
  * here, so the browser asks for the very keys the server filled.
@@ -192,15 +194,15 @@ export function accountReads(client: Client, owner: Principal) {
 }
 
 /**
- * Reads an account into the client's cache. prefetchQuery never throws: a
- * read that fails stays in the cache with its error.
+ * Reads an account into the client's cache. `query(...).catch(noop)` never
+ * throws: a read that fails stays in the cache with its error.
  */
 export async function prefetchAccount(client: Client, owner: Principal) {
   const reads = accountReads(client, owner)
   await Promise.all([
-    client.queryClient.prefetchQuery(reads.symbol),
-    client.queryClient.prefetchQuery(reads.decimals),
-    client.queryClient.prefetchQuery(reads.balance),
+    client.queryClient.query(reads.symbol).catch(noop),
+    client.queryClient.query(reads.decimals).catch(noop),
+    client.queryClient.query(reads.balance).catch(noop),
   ])
   return reads
 }
@@ -213,8 +215,8 @@ export async function prefetchAccount(client: Client, owner: Principal) {
   the browser's hydrating render is anonymous too, whoever is signed in, so the
   browser finds the server's data.
 - `prefetchAccount` reads the three into the client's cache.
-  `prefetchQuery` never throws, so a failed read stays in the cache with its
-  error, to be read back with `getQueryState`.
+  `query(...).catch(noop)` never throws, so a failed read stays in the cache
+  with its error, to be read back with `getQueryState`.
 
 ## 4. The page
 
@@ -409,14 +411,14 @@ export async function CertifiedBalance({ owner }: { owner: Principal }) {
   })
   try {
     const [balance, decimals, symbol] = await Promise.all([
-      queryClient.fetchQuery(
+      queryClient.query(
         client.queryOptions(ledger, "icrc1_balance_of", {
           owner,
           subaccount: null,
         })
       ),
-      queryClient.fetchQuery(client.queryOptions(ledger, "icrc1_decimals")),
-      queryClient.fetchQuery(client.queryOptions(ledger, "icrc1_symbol")),
+      queryClient.query(client.queryOptions(ledger, "icrc1_decimals")),
+      queryClient.query(client.queryOptions(ledger, "icrc1_symbol")),
     ])
     return (
       <p>
@@ -515,7 +517,7 @@ it("reads again as a signed-in visitor: nothing read anonymously is reused", asy
   const reads = accountReads(browser.client, owner)
   const { queryClient } = browser.client
   expect(queryClient.getQueryData(reads.balance.queryKey)).toBeUndefined()
-  expect(await queryClient.fetchQuery(reads.balance)).toBe(balance)
+  expect(await queryClient.query(reads.balance)).toBe(balance)
 })
 ```
 

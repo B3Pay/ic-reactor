@@ -212,7 +212,7 @@ describe("an update read with { update: 'idempotent' }", () => {
     // Alice's read, built before the switch, is fetched again now. It is made
     // for Alice and is never sent as Bob, whose answer would sit under her key.
     await queryClient
-      .fetchQuery({ ...aliceOptions, staleTime: 0, retry: false })
+      .query({ ...aliceOptions, staleTime: 0, retry: false })
       .catch((error: unknown) => error)
     await untilIdle(l)
     stopAlice()
@@ -232,7 +232,7 @@ describe("an update read with { update: 'idempotent' }", () => {
     const l = withAddressBook({ signedIn: false })
 
     await expect(
-      l.client.queryClient.fetchQuery({
+      l.client.queryClient.query({
         ...l.client.queryOptions(l.book, "address", "home", {
           update: "idempotent",
         }),

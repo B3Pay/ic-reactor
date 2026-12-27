@@ -123,7 +123,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
     const { client, ledger, requests } = setup()
     const args = { start: 4n, length: 4n }
 
-    const reply = await client.queryClient.fetchQuery(
+    const reply = await client.queryClient.query(
       client.queryOptions(ledger, "query_blocks", args)
     )
     expect(reply.archived_blocks).toEqual([
@@ -135,7 +135,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
     ])
     const archived = await Promise.all(
       reply.archived_blocks.map((r) =>
-        client.queryClient.fetchQuery(archivedRangeOptions(client, args, r))
+        client.queryClient.query(archivedRangeOptions(client, args, r))
       )
     )
 
@@ -160,7 +160,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
   it("sends nothing to an archive when the ledger still holds the whole range", async () => {
     const { client, ledger, requests } = setup()
 
-    const reply = await client.queryClient.fetchQuery(
+    const reply = await client.queryClient.query(
       client.queryOptions(ledger, "query_blocks", { start: 7n, length: 3n })
     )
 
@@ -178,9 +178,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
 
     let failure: ReactorError<unknown> | undefined
     try {
-      await client.queryClient.fetchQuery(
-        archivedRangeOptions(client, args, only!)
-      )
+      await client.queryClient.query(archivedRangeOptions(client, args, only!))
     } catch (error) {
       if (!isReactorError(error)) throw error
       failure = error
@@ -204,8 +202,8 @@ describe("reading the ICP ledger's blocks across its archive", () => {
       reply.archived_blocks[0]!
     )
 
-    await client.queryClient.fetchQuery({ ...options, staleTime: Infinity })
-    await client.queryClient.fetchQuery({ ...options, staleTime: Infinity })
+    await client.queryClient.query({ ...options, staleTime: Infinity })
+    await client.queryClient.query({ ...options, staleTime: Infinity })
     expect(archiveReads(requests)).toHaveLength(1)
 
     await client.queryClient.invalidateQueries({
@@ -220,7 +218,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
     const { client, ledger, requests } = setup()
     const certified = blocksLedgerOn(client, true)
     const args = { start: 0n, length: 2n }
-    const reply = await client.queryClient.fetchQuery(
+    const reply = await client.queryClient.query(
       client.queryOptions(certified, "query_blocks", args)
     )
     const options = archivedRangeOptions(
@@ -229,7 +227,7 @@ describe("reading the ICP ledger's blocks across its archive", () => {
       reply.archived_blocks[0]!
     )
 
-    const range = await client.queryClient.fetchQuery(options)
+    const range = await client.queryClient.query(options)
 
     expect(range.blocks).toHaveLength(2)
     // The ledger's page went through consensus; the archive's did not.

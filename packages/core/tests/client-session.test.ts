@@ -280,7 +280,7 @@ describe("an auth factory that throws", () => {
 
     await expect(canister.who()).resolves.toBe(ANONYMOUS)
     await expect(
-      client.queryClient.fetchQuery(client.queryOptions(canister, "who"))
+      client.queryClient.query(client.queryOptions(canister, "who"))
     ).resolves.toBe(ANONYMOUS)
     const write = await canister.bump(1n).then(
       () => undefined,

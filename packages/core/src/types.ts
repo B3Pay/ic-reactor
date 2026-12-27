@@ -292,7 +292,7 @@ export type CanisterTarget = (
 
 /**
  * What `client.queryOptions()` returns: plain TanStack Query options for
- * `useQuery`, `queryClient.fetchQuery`, a `QueryObserver` and the like.
+ * `useQuery`, `queryClient.query`, a `QueryObserver` and the like.
  *
  * `D` is the method's data and `E` its `Err` payload. The key is tagged with
  * both, so `queryClient.getQueryData(options.queryKey)` is typed `D` and the

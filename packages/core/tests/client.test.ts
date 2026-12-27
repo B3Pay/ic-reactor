@@ -894,7 +894,7 @@ describe("the QueryClient's default retry", () => {
       .mockResolvedValue("rest")
 
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["rest", "flaky"],
         queryFn: flaky,
         retryDelay: 0,
@@ -904,7 +904,7 @@ describe("the QueryClient's default retry", () => {
 
     const down = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")))
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["rest", "down"],
         queryFn: down,
         retryDelay: 0,
@@ -918,7 +918,7 @@ describe("the QueryClient's default retry", () => {
     const down = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")))
 
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["rest", "down"],
         queryFn: down,
         retryDelay: 0,
@@ -933,7 +933,7 @@ describe("the QueryClient's default retry", () => {
     replica.refuseNext(503)
 
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["whoami"],
         queryFn,
         retryDelay: 0,
@@ -956,7 +956,7 @@ describe("the QueryClient's default retry", () => {
     )
 
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["balance"],
         queryFn,
         retryDelay: 0,
@@ -970,7 +970,7 @@ describe("the QueryClient's default retry", () => {
     replica.refuseNext(503)
 
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         queryKey: ["whoami"],
         queryFn,
         retryDelay: 0,

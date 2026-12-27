@@ -37,6 +37,8 @@ export interface PrefetchedLedgers {
   readonly failures: Readonly<Record<string, ErrorSummary>>
 }
 
+const noop = () => undefined
+
 /**
  * Reads every token read of every ledger into `client`'s cache, then
  * dehydrates it. `client` is the request's own (src/server/request-client.ts);
@@ -53,10 +55,10 @@ export async function prefetchLedgers(
       options: client.queryOptions(ledger, method),
     }))
   })
-  // `prefetchQuery` never throws: a failed read stays in the cache with its
-  // error, read back below. A server never retries a read.
+  // `query(...).catch(noop)` never throws: a failed read stays in the cache
+  // with its error, read back below. A server never retries a read.
   await Promise.all(
-    reads.map(({ options }) => client.queryClient.prefetchQuery(options))
+    reads.map(({ options }) => client.queryClient.query(options).catch(noop))
   )
 
   const failures: Record<string, ErrorSummary> = {}

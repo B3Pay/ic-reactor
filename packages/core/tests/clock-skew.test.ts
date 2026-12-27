@@ -259,7 +259,7 @@ describe.each([
     onPage()
     const t = offClock(hostAheadMs)
     await expect(
-      t.client.queryClient.fetchQuery({
+      t.client.queryClient.query({
         ...t.client.queryOptions(t.ledger, "icrc1_balance_of", t.account),
         retryDelay: 0,
       })
@@ -270,7 +270,7 @@ describe.each([
   it("rejects a read made with queryOptions on a server, where TanStack retries nothing, and answers the next", async () => {
     const t = offClock(hostAheadMs)
     const read = () =>
-      t.client.queryClient.fetchQuery({
+      t.client.queryClient.query({
         ...t.client.queryOptions(t.ledger, "icrc1_balance_of", t.account),
         staleTime: 0,
       })
@@ -397,7 +397,7 @@ describe.each([
       await t.balance()
       t.moveHost(moveMs)
       await expect(
-        t.client.queryClient.fetchQuery({
+        t.client.queryClient.query({
           ...t.client.queryOptions(t.ledger, "icrc1_balance_of", t.account),
           retryDelay: 0,
         })
@@ -409,7 +409,7 @@ describe.each([
       await t.balance()
       t.moveHost(moveMs)
       const read = () =>
-        t.client.queryClient.fetchQuery({
+        t.client.queryClient.query({
           ...t.client.queryOptions(t.ledger, "icrc1_balance_of", t.account),
           staleTime: 0,
         })

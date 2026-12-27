@@ -151,14 +151,14 @@ const CALLS: readonly {
     method: "one",
     canisterId: SHAPES,
     call: ({ client, canister }) =>
-      client.queryClient.fetchQuery(client.queryOptions(canister, "one", 1n)),
+      client.queryClient.query(client.queryOptions(canister, "one", 1n)),
   },
   {
     name: "an idempotent update read's query function",
     method: "address",
     canisterId: SHAPES,
     call: ({ client, canister }) =>
-      client.queryClient.fetchQuery(
+      client.queryClient.query(
         client.queryOptions(canister, "address", "x", { update: "idempotent" })
       ),
   },

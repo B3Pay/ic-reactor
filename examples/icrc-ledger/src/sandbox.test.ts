@@ -425,7 +425,7 @@ describe("the ckBTC deposit address, an update read with { update: 'idempotent' 
     const sandbox = setup()
     const { client, minter, auth } = sandbox
     const read = () =>
-      client.queryClient.fetchQuery(
+      client.queryClient.query(
         client.queryOptions(minter, "get_btc_address", ownAddress, {
           update: "idempotent",
         })
@@ -453,7 +453,7 @@ describe("the ckBTC deposit address, an update read with { update: 'idempotent' 
     const { client, minter } = sandbox
 
     const error = await rejection(
-      client.queryClient.fetchQuery(
+      client.queryClient.query(
         client.queryOptions(minter, "get_btc_address", ownAddress, {
           update: "idempotent",
         })

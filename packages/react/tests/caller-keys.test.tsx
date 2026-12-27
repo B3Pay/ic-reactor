@@ -66,6 +66,8 @@ import { clientOf, macrotask, testAuth } from "./helpers.js"
 const ANONYMOUS = "2vxsx-fae"
 const CANISTER = "rdmx6-jaaaa-aaaaa-aaadq-cai"
 const REACT_18 = Number(version.split(".")[0]) < 19
+/** Swallows a prefetch's error, so it stays in the cache. */
+const noop = () => undefined
 /** What an empty slot of React Compiler's cache holds (`react-compiler-runtime`'s `$empty`). */
 const EMPTY = Symbol.for("react.memo_cache_sentinel")
 /** `React.Activity` exists from React 19.2; the peer range starts at 18. */
@@ -173,9 +175,9 @@ function page(
 async function serverRender() {
   const server = replica({ signedIn: false })
   const who = server.client.canister<Who>(WHO, { id: CANISTER })
-  await server.client.queryClient.prefetchQuery(
-    server.client.queryOptions(who, "whoami")
-  )
+  await server.client.queryClient
+    .query(server.client.queryOptions(who, "whoami"))
+    .catch(noop)
   const json = JSON.stringify(dehydrate(server.client.queryClient))
   const html = renderToString(page(server.client, JSON.parse(json), Reader))
   return { server, json, html }
@@ -391,9 +393,9 @@ describe("hydrating with a stored session", () => {
       const server = replica({ signedIn: false })
       if (prefetched) {
         const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-        await server.client.queryClient.prefetchQuery(
-          server.client.queryOptions(serverWho, "whoami")
-        )
+        await server.client.queryClient
+          .query(server.client.queryOptions(serverWho, "whoami"))
+          .catch(noop)
       }
       const json = JSON.stringify(dehydrate(server.client.queryClient))
       container.innerHTML = renderToString(
@@ -648,7 +650,7 @@ describe("useClient()", () => {
         const who = client.canister<Who>(WHO, { id: CANISTER })
         let current = true
         setShown("loading")
-        client.queryClient.fetchQuery(client.queryOptions(who, "whoami")).then(
+        client.queryClient.query(client.queryOptions(who, "whoami")).then(
           (data) => current && setShown(data),
           () => current && setShown("ERROR")
         )
@@ -1172,9 +1174,9 @@ describe("useClient()", () => {
     )
     const server = replica({ signedIn: false })
     const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-    await server.client.queryClient.prefetchQuery(
-      server.client.queryOptions(serverWho, "whoami")
-    )
+    await server.client.queryClient
+      .query(server.client.queryOptions(serverWho, "whoami"))
+      .catch(noop)
     const json = JSON.stringify(dehydrate(server.client.queryClient))
     container.innerHTML = renderToString(tree(server.client, JSON.parse(json)))
     module = undefined
@@ -1245,9 +1247,9 @@ describe("useClient()", () => {
       }
       const server = replica({ signedIn: false })
       const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-      await server.client.queryClient.prefetchQuery(
-        server.client.queryOptions(serverWho, "whoami")
-      )
+      await server.client.queryClient
+        .query(server.client.queryOptions(serverWho, "whoami"))
+        .catch(noop)
       const json = JSON.stringify(dehydrate(server.client.queryClient))
       container.innerHTML = renderToString(
         tree(server.client, JSON.parse(json))
@@ -1375,9 +1377,9 @@ describe("a Suspense boundary still dehydrated below a component that renders wi
     async (_, Nav, strict) => {
       const server = replica({ signedIn: false })
       const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-      await server.client.queryClient.prefetchQuery(
-        server.client.queryOptions(serverWho, "whoami")
-      )
+      await server.client.queryClient
+        .query(server.client.queryOptions(serverWho, "whoami"))
+        .catch(noop)
       const json = JSON.stringify(dehydrate(server.client.queryClient))
       const wrap = (element: ReactElement) =>
         strict ? <StrictMode>{element}</StrictMode> : element
@@ -1453,9 +1455,9 @@ describe("a Suspense boundary still dehydrated below a component that renders wi
     async (_, Nav) => {
       const server = replica({ signedIn: false })
       const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-      await server.client.queryClient.prefetchQuery(
-        server.client.queryOptions(serverWho, "whoami")
-      )
+      await server.client.queryClient
+        .query(server.client.queryOptions(serverWho, "whoami"))
+        .catch(noop)
       const json = JSON.stringify(dehydrate(server.client.queryClient))
       container.innerHTML = streamed(
         renderToString(tree(server.client, JSON.parse(json), Nav, Content)),
@@ -1668,9 +1670,9 @@ describe("a Suspense boundary still dehydrated below a component that renders wi
       }
       const server = replica({ signedIn: false })
       const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-      await server.client.queryClient.prefetchQuery(
-        server.client.queryOptions(serverWho, "whoami")
-      )
+      await server.client.queryClient
+        .query(server.client.queryOptions(serverWho, "whoami"))
+        .catch(noop)
       // The server rendered the read either way; it sent its state or not.
       const json = JSON.stringify(
         dehydrated
@@ -1728,9 +1730,9 @@ describe("a read built for the caller a hydrating render shows", () => {
       const client = useClient()
       const who = client.canister<Who>(WHO, { id: CANISTER })
       useEffect(() => {
-        void client.queryClient.prefetchQuery(
-          client.queryOptions(who, "whoami")
-        )
+        void client.queryClient
+          .query(client.queryOptions(who, "whoami"))
+          .catch(noop)
       }, [client, who])
       return <main>page</main>
     }
@@ -1775,9 +1777,9 @@ describe("a read built for the caller a hydrating render shows", () => {
     }
     const server = replica({ signedIn: false })
     const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-    await server.client.queryClient.prefetchQuery(
-      server.client.queryOptions(serverWho, "whoami")
-    )
+    await server.client.queryClient
+      .query(server.client.queryOptions(serverWho, "whoami"))
+      .catch(noop)
     const json = JSON.stringify(dehydrate(server.client.queryClient))
     container.innerHTML = renderToString(
       page(server.client, JSON.parse(json), SuspenseReader)
@@ -1847,9 +1849,9 @@ describe("a key whose read the hydrating render built, once the caller is anonym
   ) {
     const who = server.client.canister<Pair>(PAIR, { id: CANISTER })
     for (const method of methods) {
-      await server.client.queryClient.prefetchQuery(
-        server.client.queryOptions(who, method)
-      )
+      await server.client.queryClient
+        .query(server.client.queryOptions(who, method))
+        .catch(noop)
     }
     const json = JSON.stringify(dehydrate(server.client.queryClient))
     const stale = JSON.parse(json) as DehydratedState
@@ -2026,9 +2028,9 @@ describe("a key whose read the hydrating render built, once the caller is anonym
       const [shown, setShown] = useState(false)
       showReader = () => setShown(true)
       useEffect(() => {
-        void client.queryClient.prefetchQuery(
-          client.queryOptions(who, "whoami")
-        )
+        void client.queryClient
+          .query(client.queryOptions(who, "whoami"))
+          .catch(noop)
       }, [client, who])
       return shown ? <Reader /> : <main>page</main>
     }
@@ -2072,7 +2074,7 @@ describe("a key whose read the hydrating render built, once the caller is anonym
       const client = useClient()
       const who = client.canister<Pair>(PAIR, { id: CANISTER })
       useEffect(() => {
-        client.queryClient.fetchQuery(client.queryOptions(who, "whoami")).then(
+        client.queryClient.query(client.queryOptions(who, "whoami")).then(
           (data) => settled.push(`data ${data}`),
           (error: unknown) =>
             settled.push(`error ${(error as { code?: string }).code}`)
@@ -2145,9 +2147,9 @@ describe("a suspense read the server did not dehydrate", () => {
     // The server read the data and rendered it, but sent no state for it.
     const server = replica({ signedIn: false })
     const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-    await server.client.queryClient.prefetchQuery(
-      server.client.queryOptions(serverWho, "whoami")
-    )
+    await server.client.queryClient
+      .query(server.client.queryOptions(serverWho, "whoami"))
+      .catch(noop)
     container.innerHTML = renderToString(tree(server.client))
     expect(container.querySelector("main")?.textContent).toBe(
       `read by ${ANONYMOUS}`
@@ -2266,9 +2268,9 @@ describe("a useSuspenseQuery read on a signed-in reload", () => {
   async function served(boundary: boolean) {
     const server = replica({ signedIn: false })
     const serverWho = server.client.canister<Who>(WHO, { id: CANISTER })
-    await server.client.queryClient.prefetchQuery(
-      server.client.queryOptions(serverWho, "whoami")
-    )
+    await server.client.queryClient
+      .query(server.client.queryOptions(serverWho, "whoami"))
+      .catch(noop)
     const json = JSON.stringify(dehydrate(server.client.queryClient))
     container.innerHTML = renderToString(
       tree(server.client, JSON.parse(json), boundary)

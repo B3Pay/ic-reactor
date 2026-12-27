@@ -15,9 +15,9 @@
  * and its sender cannot tell.
  *
  * The tests run on the TanStack Query the lockfile holds and, in the
- * peer-floor check, on the oldest the peer range accepts: 5.89.0, the first
- * that passes a mutation's functions the run context the client knows a run
- * by. What a test says holds on both.
+ * peer-floor check, on the oldest the peer range accepts: 5.102.0, which has
+ * the run context TanStack passed a mutation's functions from 5.89.0 on. What
+ * a test says holds on both.
  */
 import { principal } from "@meantjs/schema"
 import {
@@ -519,7 +519,7 @@ describe("a mutation given retry", () => {
     // A read made signed out, which a switch of account leaves in the cache.
     await t.auth.signOut()
     const fee = t.client.queryOptions(t.ledger, "icrc1_fee")
-    await t.client.queryClient.fetchQuery(fee)
+    await t.client.queryClient.query(fee)
     await t.auth.signIn()
     const observer = new MutationObserver(
       t.client.queryClient,

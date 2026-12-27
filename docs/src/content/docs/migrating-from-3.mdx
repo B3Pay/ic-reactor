@@ -82,7 +82,7 @@ the common ones as before and after.
 | `AuthenticationManager`              | `auth: (network) => new AuthClient(network)`, with `AuthClient` from `@icp-sdk/auth/client` (version 12 or 11), and `useAuth()` to read it                                                                                                                          |
 | `createAuthHooks`                    | `useAuth()`                                                                                                                                                                                                                                                         |
 | `createMutation`                     | `useMutation(client.mutationOptions(canister, method))`                                                                                                                                                                                                             |
-| `createQuery`                        | `useQuery(client.queryOptions(canister, method, vars))`; outside React, `client.queryClient.fetchQuery(client.queryOptions(...))`                                                                                                                                   |
+| `createQuery`                        | `useQuery(client.queryOptions(canister, method, vars))`; outside React, `client.queryClient.query(client.queryOptions(...))`                                                                                                                                        |
 | `createActorHooks`                   | `useClient()`, then `client.canister<Actor>(actor, { id })` and the TanStack hooks                                                                                                                                                                                  |
 | `createSuspenseQuery`                | `useSuspenseQuery(client.queryOptions(...))`: see the [recipe](#recipe-suspense-reads)                                                                                                                                                                              |
 | `DisplayReactor`                     | Nothing: values already have one shape. Use `formatUnits` and `parseUnits` for amounts                                                                                                                                                                              |
@@ -166,7 +166,7 @@ const account = { owner: principal("aaaaa-aa"), subaccount: null }
 const balance = await ledger.icrc1_balance_of(account)
 
 // A cached read, shared with the hooks.
-const cached = await client.queryClient.fetchQuery(
+const cached = await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_balance_of", account)
 )
 console.log(balance, cached)

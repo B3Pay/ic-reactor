@@ -75,7 +75,7 @@ describe("a read walked through its pages", () => {
         },
       }
     )
-    const pages = await client.queryClient.fetchQuery(options)
+    const pages = await client.queryClient.query(options)
     expect(
       pages.map((page) => page.blocks.map((block) => block.index))
     ).toEqual([[0n, 1n], [2n, 3n], [4n]])
@@ -100,7 +100,7 @@ describe("a read walked through its pages", () => {
       ...client.queryKey(ledger, "get_blocks", first),
       "$pages",
     ])
-    await client.queryClient.fetchQuery(walk)
+    await client.queryClient.query(walk)
     // The first page alone is not in the cache: the walk is another read.
     expect(client.queryClient.getQueryData(alone.queryKey)).toBeUndefined()
     expect(client.queryClient.getQueryData(walk.queryKey)).toHaveLength(2)
@@ -129,7 +129,7 @@ describe("a read walked through its pages", () => {
       pages: (page, [left, right]) =>
         left < 3n ? [page.left + 1n, `${right}a`] : undefined,
     })
-    await expect(client.queryClient.fetchQuery(walk)).resolves.toEqual([
+    await expect(client.queryClient.query(walk)).resolves.toEqual([
       { left: 1n, right: "a" },
       { left: 2n, right: "aa" },
       { left: 3n, right: "aaa" },
@@ -137,7 +137,7 @@ describe("a read walked through its pages", () => {
     const once = client.queryOptions(canister, "pair", [9n, "z"], {
       pages: () => undefined,
     })
-    await expect(client.queryClient.fetchQuery(once)).resolves.toEqual([
+    await expect(client.queryClient.query(once)).resolves.toEqual([
       { left: 9n, right: "z" },
     ])
     expect(requestsFor(replica, "pair")).toHaveLength(4)
@@ -160,7 +160,7 @@ describe("a read walked through its pages", () => {
       id: ARCHIVE,
     })
     const built = client.caller()
-    const walk = client.queryClient.fetchQuery({
+    const walk = client.queryClient.query({
       ...client.queryOptions(
         ledger,
         "get_blocks",
@@ -198,7 +198,7 @@ describe("a read walked through its pages", () => {
       pages: (page) => page + 1n,
     })
     await expect(
-      client.queryClient.fetchQuery({ ...walk, retry: false })
+      client.queryClient.query({ ...walk, retry: false })
     ).rejects.toMatchObject({ kind: "canister_err", err: "no page 2" })
     expect(requestsFor(replica, "outcome")).toHaveLength(3)
     expect(client.queryClient.getQueryData(walk.queryKey)).toBeUndefined()
@@ -223,7 +223,7 @@ describe("a read walked through its pages", () => {
       }
     )
     const repeated = await client.queryClient
-      .fetchQuery({ ...walk, retry: false })
+      .query({ ...walk, retry: false })
       .catch((error: unknown) => error)
     expect(repeated).toMatchObject({
       kind: "invalid_args",
@@ -244,7 +244,7 @@ describe("a read walked through its pages", () => {
       { pages: (_page, vars) => vars }
     )
     await expect(
-      client.queryClient.fetchQuery({ ...still, retry: false })
+      client.queryClient.query({ ...still, retry: false })
     ).rejects.toMatchObject({ code: "page_repeated" })
     expect(requestsFor(replica, "get_blocks")).toHaveLength(3)
   })
@@ -258,7 +258,7 @@ describe("a read walked through its pages", () => {
     const first = { start: 0n, length: 2n }
     const thrown = new Error("no next page")
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(ledger, "get_blocks", first, {
           pages: () => {
             throw thrown
@@ -268,7 +268,7 @@ describe("a read walked through its pages", () => {
       })
     ).rejects.toBe(thrown)
     await expect(
-      client.queryClient.fetchQuery({
+      client.queryClient.query({
         ...client.queryOptions(
           ledger,
           "get_blocks",
@@ -298,7 +298,7 @@ describe("a read walked through its pages", () => {
       { pages: nextRange }
     )
     const failed = client.queryClient
-      .fetchQuery({ ...walk, retry: false })
+      .query({ ...walk, retry: false })
       .catch((error: unknown) => error)
     await vi.waitFor(() =>
       expect(requestsFor(replica, "get_blocks")).toHaveLength(1)

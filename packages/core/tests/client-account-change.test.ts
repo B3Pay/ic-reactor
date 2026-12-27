@@ -46,7 +46,7 @@ function setUp({ signedIn = true } = {}) {
   const client = clientWithAuth(replica, auth)
   const canister = client.canister<shapes.Actor>(shapes.actor, { id: SHAPES })
   const read = () =>
-    client.queryClient.fetchQuery(client.queryOptions(canister, "who"))
+    client.queryClient.query(client.queryOptions(canister, "who"))
   const callers = () =>
     client.queryClient
       .getQueryCache()

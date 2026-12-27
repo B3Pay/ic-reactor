@@ -142,7 +142,7 @@ it("never shows the balance of one principal to another through a sign-in, a swi
   // It must not go out as Bob, whose answer, zero, would sit under her key.
   const sentBefore = l.sent().length
   await client.queryClient
-    .fetchQuery({ ...aliceOptions, staleTime: 0 })
+    .query({ ...aliceOptions, staleTime: 0 })
     .catch((error: unknown) => error)
   expect(l.sent()).toHaveLength(sentBefore)
   expect(client.queryClient.getQueryData(aliceKey)).toBeUndefined()

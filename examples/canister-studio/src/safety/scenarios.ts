@@ -271,7 +271,7 @@ client.queryKey(untyped, "icrc1_balance_of", { owner: "alice", subaccount: null 
         key.ok ? show(key.value.slice(4)) : describeFailure(key.error)
       )
       const read = await settle(() =>
-        lab.client.queryClient.fetchQuery(
+        lab.client.queryClient.query(
           lab.client.queryOptions(untyped, "icrc1_balance_of", badAccount)
         )
       )
@@ -565,7 +565,7 @@ const callerChanged: Scenario = {
   code: `const account = { owner: seed2, subaccount: null }
 const read = client.queryOptions(ledger, "icrc1_balance_of", account) // as seed 1
 auth.switchTo(2)
-await client.queryClient.fetchQuery(read)
+await client.queryClient.query(read)
 // ReactorError: kind "cancelled", code "caller_changed"
 
 auth.switchTo(1)
@@ -593,7 +593,7 @@ await again.send() // canister_err Duplicate: it ran once`,
       const readError = failureOf(
         r,
         "Running seed 1's read as seed 2 is refused",
-        await settle(() => lab.client.queryClient.fetchQuery(read))
+        await settle(() => lab.client.queryClient.query(read))
       )
       r.same("kind", fieldsOf(readError)?.kind, "cancelled")
       r.same("code", fieldsOf(readError)?.code, "caller_changed")
@@ -676,12 +676,12 @@ const cacheIsolation: Scenario = {
   expected:
     "Two keys that differ only at the caller; seed 2's and the anonymous key start empty.",
   code: `const account = { owner: seed2, subaccount: null }
-await client.queryClient.fetchQuery(
+await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_balance_of", account)) // as seed 1
 auth.switchTo(2)
 client.queryClient.getQueryData(
   client.queryKey(ledger, "icrc1_balance_of", account)) // undefined
-await client.queryClient.fetchQuery(
+await client.queryClient.query(
   client.queryOptions(ledger, "icrc1_balance_of", account)) // as seed 2
 await auth.signOut()
 client.queryClient.getQueryData(
@@ -703,7 +703,7 @@ client.queryClient.getQueryData(
       const value1 = valueOf(
         r,
         "Seed 1 reads the balance",
-        await settle(() => queryClient.fetchQuery(first))
+        await settle(() => queryClient.query(first))
       )
       const key1 = first.queryKey
       r.same("Its key holds seed 1", key1[2], lab.client.caller())
@@ -723,7 +723,7 @@ client.queryClient.getQueryData(
       const value2 = valueOf(
         r,
         "Seed 2 reads the same balance",
-        await settle(() => queryClient.fetchQuery(second))
+        await settle(() => queryClient.query(second))
       )
       const key2 = second.queryKey
       r.same("Same answer for both", value2, value1)
@@ -769,7 +769,7 @@ const certifiedTwin: Scenario = {
   code: `const account = { owner: seed1, subaccount: null }
 const certified = client.canister<Actor>(actor, { id: LEDGER, certified: true })
 client.queryKey(certified, "icrc1_balance_of", account).at(-1) // "certified"
-await client.queryClient.fetchQuery(
+await client.queryClient.query(
   client.queryOptions(certified, "icrc1_balance_of", account)) // a replicated call
 
 // An index canister whose balance_via_ledger is a composite query:
@@ -817,7 +817,7 @@ client.queryOptions(index, "balance_via_ledger", account)
         r,
         "The plain read",
         await settle(() =>
-          queryClient.fetchQuery(
+          queryClient.query(
             lab.client.queryOptions(lab.ledger, "icrc1_balance_of", account)
           )
         )
@@ -826,7 +826,7 @@ client.queryOptions(index, "balance_via_ledger", account)
         r,
         "The certified read",
         await settle(() =>
-          queryClient.fetchQuery(
+          queryClient.query(
             lab.client.queryOptions(certified, "icrc1_balance_of", account)
           )
         )
@@ -873,7 +873,7 @@ client.queryOptions(index, "balance_via_ledger", account)
         r,
         "The plain index answers the composite query",
         await settle(() =>
-          queryClient.fetchQuery(
+          queryClient.query(
             lab.client.queryOptions(lab.index, "balance_via_ledger", account)
           )
         )

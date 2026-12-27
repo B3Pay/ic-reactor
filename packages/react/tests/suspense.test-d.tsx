@@ -265,7 +265,7 @@ expectTypeOf<
   Extract<typeof skipped.queryFn, SkipToken>
 >().toEqualTypeOf<SkipToken>()
 
-// The key is tagged either way, so getQueryData and fetchQuery are typed.
+// The key is tagged either way, so getQueryData and query are typed.
 expectTypeOf(
   queryClient.getQueryData(
     client.queryOptions(ledger, "icrc1_balance_of", account).queryKey
@@ -277,7 +277,7 @@ expectTypeOf(
   )
 ).toEqualTypeOf<bigint | undefined>()
 expectTypeOf(
-  queryClient.fetchQuery(client.queryOptions(ledger, "icrc1_fee"))
+  queryClient.query(client.queryOptions(ledger, "icrc1_fee"))
 ).toEqualTypeOf<Promise<bigint>>()
 
 // A wrapper of `client.queryOptions` written against the published 4.0.0-beta.1

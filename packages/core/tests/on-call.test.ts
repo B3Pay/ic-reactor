@@ -234,7 +234,7 @@ describe("the two events of a call, by the route it was made through", () => {
     const { events } = listen(client)
     const vars: [bigint, string] = [1n, "x"]
 
-    const data = await client.queryClient.fetchQuery(
+    const data = await client.queryClient.query(
       client.queryOptions(canister, "pair", vars)
     )
 
@@ -611,7 +611,7 @@ describe("how a call ends", () => {
     const options = client.queryOptions(canister, "who")
 
     auth.switchTo(2)
-    const error = await rejection(client.queryClient.fetchQuery(options))
+    const error = await rejection(client.queryClient.query(options))
 
     expect(error).toMatchObject({ kind: "cancelled", code: "caller_changed" })
     // Made for the first account, and never sent as the second.
@@ -634,7 +634,7 @@ describe("how a call ends", () => {
     })
     const { events } = listen(client)
     const options = client.queryOptions(canister, "one", 1n)
-    const read = client.queryClient.fetchQuery(options)
+    const read = client.queryClient.query(options)
     read.catch(() => undefined)
     await entered.promise
 
@@ -667,7 +667,7 @@ describe("how a call ends", () => {
     })
     const { events } = listen(client)
     const options = client.queryOptions(canister, "one", 1n)
-    client.queryClient.fetchQuery(options).catch(() => undefined)
+    client.queryClient.query(options).catch(() => undefined)
     await entered.promise
 
     client.queryClient.removeQueries({ queryKey: options.queryKey })
@@ -877,7 +877,7 @@ describe("a call the client refuses before its call path", () => {
     // browser's session is already signed in.
     const options = pin(client, ANONYMOUS).queryOptions(canister, "who")
 
-    const error = await rejection(client.queryClient.fetchQuery(options))
+    const error = await rejection(client.queryClient.query(options))
 
     expect(error).toMatchObject({ kind: "cancelled", code: "caller_changed" })
     expect(events).toStrictEqual([
@@ -976,7 +976,7 @@ describe("a call the client sends again", () => {
     const { events } = listen(test.client)
 
     await expect(
-      test.client.queryClient.fetchQuery({
+      test.client.queryClient.query({
         ...test.client.queryOptions(test.canister, "one", 1n),
         retry: 1,
         retryDelay: 0,
@@ -1080,7 +1080,7 @@ describe("a listener", () => {
 
       await canister.bump(0n).catch(() => undefined)
       await client.queryClient
-        .fetchQuery(client.queryOptions(canister, "one", "one" as never))
+        .query(client.queryOptions(canister, "one", "one" as never))
         .catch(() => undefined)
 
       // Long enough for Node to report a rejection nobody handled.
@@ -1235,7 +1235,7 @@ describe("one log for a client and its views", () => {
     // The render after the switch asks for the new caller's view. Nobody
     // subscribes again.
     const next = pin(client, SEED_2)
-    await client.queryClient.fetchQuery(next.queryOptions(canister, "who"))
+    await client.queryClient.query(next.queryOptions(canister, "who"))
     await new MutationObserver(
       client.queryClient,
       next.mutationOptions(canister, "address")
@@ -1282,7 +1282,7 @@ describe("dispose()", () => {
     })
     const { events } = listen(client)
     client.queryClient
-      .fetchQuery(client.queryOptions(canister, "one", 1n))
+      .query(client.queryOptions(canister, "one", 1n))
       .catch(() => undefined)
     await entered.promise
 
