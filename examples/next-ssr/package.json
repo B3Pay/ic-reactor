@@ -25,7 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@meantjs/cli": "0.5.1",
+    "@meantjs/cli": "0.5.2",
     "@noble/curves": "^2.2.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

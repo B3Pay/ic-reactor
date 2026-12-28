@@ -22,7 +22,7 @@
     "@icp-sdk/core": "^6.1.4"
   },
   "devDependencies": {
-    "@meantjs/cli": "0.5.1",
+    "@meantjs/cli": "0.5.2",
     "@ic-reactor/vite-plugin": "workspace:*",
     "@icp-sdk/ic-wasm": "1.0.0",
     "@icp-sdk/icp-cli": "1.9.0",

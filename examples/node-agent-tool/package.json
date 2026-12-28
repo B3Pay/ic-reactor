@@ -23,7 +23,7 @@
     "@tanstack/query-core": "^5.108.7"
   },
   "devDependencies": {
-    "@meantjs/cli": "0.5.1",
+    "@meantjs/cli": "0.5.2",
     "@icp-sdk/icp-cli": "1.9.0",
     "@types/node": "^26.6.12",
     "typescript": "^6.0.3",

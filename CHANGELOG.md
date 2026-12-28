@@ -18,7 +18,29 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
-Nothing yet.
+### @ic-reactor/vite-plugin
+
+#### Changed
+
+- Peer `@meantjs/cli` at exactly `0.5.2`, where it was exactly `0.5.1`, and
+  the install hints name `@meantjs/cli@0.5.2`. Move the CLI with the plugin,
+  both exact. The modules it writes are the same, byte for byte, so nothing
+  in your code changes. Each `*.envelope.json` names the new compiler
+  version: `producer.version` goes from `0.1.0` to `0.1.1`. If you commit
+  them, run `meant gen` or a build once and commit the result; until then
+  `meant gen --check` exits 1.
+- Meant's 0.5.2 also handles two kinds of very large `.did` better: a run of
+  thousands of plain type aliases compiles in well under a second where it
+  took several seconds or more, and a type error about a very large type is reported as
+  `did_type_check_error` where it could fail that canister with
+  `internal_error`.
+
+### @ic-reactor/mcp
+
+#### Changed
+
+- Depends on `@meantjs/cli` 0.5.2, from 0.5.1, so a canister whose interface
+  holds such a run of aliases compiles as quickly. No tool changes.
 
 ## core, react, vite-plugin, mcp 4.8.1
 
