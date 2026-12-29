@@ -24,7 +24,7 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@meantjs/cli": "0.5.1",
+    "@meantjs/cli": "0.5.2",
     "@ic-reactor/vite-plugin": "^4.8.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

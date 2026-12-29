@@ -25,7 +25,7 @@
       "candid_parser_version": "0.4.0",
       "candid_version": "0.10.30",
       "name": "meant",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     "semantics_profile": "candid-1",
     "types": [

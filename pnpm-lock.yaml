@@ -140,8 +140,8 @@ importers:
         specifier: 1.9.0
         version: 1.9.0
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -188,8 +188,8 @@ importers:
         specifier: ^6.1.4
         version: 6.1.4
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@meantjs/schema':
         specifier: 0.6.0
         version: 0.6.0
@@ -283,8 +283,8 @@ importers:
         specifier: ^4.8.1
         version: link:../../packages/vite-plugin
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -347,8 +347,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@noble/curves':
         specifier: ^2.2.0
         version: 2.5.0
@@ -405,8 +405,8 @@ importers:
         specifier: 1.9.0
         version: 1.9.0
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -451,8 +451,8 @@ importers:
         specifier: 1.9.0
         version: 1.9.0
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@noble/curves':
         specifier: ^2.2.0
         version: 2.5.0
@@ -526,8 +526,8 @@ importers:
         specifier: ^6.1.4
         version: 6.1.4
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@meantjs/schema':
         specifier: 0.6.0
         version: 0.6.0
@@ -606,8 +606,8 @@ importers:
         specifier: ^6.1.4
         version: 6.1.4
       '@meantjs/cli':
-        specifier: 0.5.1
-        version: 0.5.1(@meantjs/schema@0.6.0)
+        specifier: 0.5.2
+        version: 0.5.2(@meantjs/schema@0.6.0)
       '@noble/curves':
         specifier: ^2.2.0
         version: 2.5.0
@@ -1565,8 +1565,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@meantjs/cli@0.5.1':
-    resolution: {integrity: sha512-zkpglfw9HbWBP1TilI0l53R697rw5ARfXgUBNzvWS3ZWgU3Rbzh95F5zqcOPIXokjLvS73SsVXlsDBKYkqnTuA==}
+  '@meantjs/cli@0.5.2':
+    resolution: {integrity: sha512-a+bvJrmqHe6MoRO0HVZzGyhJC+ntGzIS3zGYV+akhDSHrUXLXrwGI5CKPk8Vxzm+c2LkjmvjPxDQz7Y4wzawAQ==}
     hasBin: true
     peerDependencies:
       '@meantjs/schema': 0.6.0
@@ -5922,7 +5922,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@meantjs/cli@0.5.1(@meantjs/schema@0.6.0)':
+  '@meantjs/cli@0.5.2(@meantjs/schema@0.6.0)':
     optionalDependencies:
       '@meantjs/schema': 0.6.0
 
