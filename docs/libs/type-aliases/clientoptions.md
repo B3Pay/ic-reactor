@@ -7,7 +7,7 @@ prev: true
 
 > **ClientOptions** = `object` & (\{ `identity`: `Identity` \| `"anonymous"`; `auth?`: `never`; \} \| \{ `auth`: (`network`) => [`AuthLike`](/docs/ic-reactor/libs/interfaces/authlike/); `identity?`: `never`; \})
 
-Defined in: [core/src/client.ts:210](https://github.com/B3Pay/ic-reactor/blob/2d93bac43587782fbc3be6e4002058fffe210ed5/packages/core/src/client.ts#L210)
+Defined in: [core/src/client.ts:210](https://github.com/B3Pay/ic-reactor/blob/54aa2873280e4e1c3855390b4c43cb2b29b14568/packages/core/src/client.ts#L210)
 
 Options for [createClient](/docs/ic-reactor/libs/functions/createclient/): a network, and exactly one of `identity`
 and `auth`, so that who calls is always written down.
