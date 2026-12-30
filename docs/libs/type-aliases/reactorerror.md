@@ -7,7 +7,7 @@ prev: true
 
 > **ReactorError**\<`E`\> = \[`E`\] *extends* \[`never`\] ? `ReactorErrorBase` & `object` : `ReactorErrorBase` & (\{ `kind`: `Exclude`\<[`ReactorErrorKind`](/docs/ic-reactor/libs/type-aliases/reactorerrorkind/), `"canister_err"`\>; `err?`: `undefined`; \} \| \{ `kind`: `"canister_err"`; `err`: `E`; \})
 
-Defined in: [core/src/errors.ts:139](https://github.com/B3Pay/ic-reactor/blob/54aa2873280e4e1c3855390b4c43cb2b29b14568/packages/core/src/errors.ts#L139)
+Defined in: [core/src/errors.ts:139](https://github.com/B3Pay/ic-reactor/blob/56e888a717608a9a7b95f2f34ec5b0e30eb169d1/packages/core/src/errors.ts#L139)
 
 The error every ic-reactor call rejects with.
 
