@@ -18,6 +18,19 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
 
 ## Unreleased
 
+Nothing yet.
+
+## core, react, vite-plugin, mcp 4.8.2
+
+Prepared on 2026-12-29. 4.8.2 is a patch: it moves `@ic-reactor/vite-plugin`
+and `@ic-reactor/mcp` to `@meantjs/cli` 0.5.2. Core and React change only
+their version. The release adds no export and removes none, the peer
+`@meantjs/schema` stays at 0.6.0, and committed modules do not change.
+
+An app that uses the Vite plugin installs `@meantjs/cli@0.5.2` with it. If it
+commits the `*.envelope.json` files, it generates them again once: see
+"Changed" below. Other apps need no change.
+
 ### @ic-reactor/vite-plugin
 
 #### Changed
@@ -31,8 +44,8 @@ Issue numbers below refer to https://github.com/B3Pay/ic-reactor/issues.
   `meant gen --check` exits 1.
 - Meant's 0.5.2 also handles two kinds of very large `.did` better: a run of
   thousands of plain type aliases compiles in well under a second where it
-  took several seconds or more, and a type error about a very large type is reported as
-  `did_type_check_error` where it could fail that canister with
+  took several seconds or more, and a type error about a very large type is
+  reported as `did_type_check_error` where it could fail that canister with
   `internal_error`.
 
 ### @ic-reactor/mcp
